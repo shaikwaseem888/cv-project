@@ -15,7 +15,7 @@ export function CVHeader({ profile }: CVHeaderProps) {
   const [copied, setCopied] = useState(false);
   
   // Check if the current user is viewing their own CV
-  const isOwner = isAuthenticated && user && profile.userId === user.id;
+  const isOwner = isAuthenticated && user && profile.userId === (user as any)?.id;
   
   // Generate shareable URL
   const shareableUrl = profile.ownerUsername 
