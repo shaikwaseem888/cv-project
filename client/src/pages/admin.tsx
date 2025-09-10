@@ -22,10 +22,7 @@ export default function AdminPage() {
 
   const updateMutation = useMutation({
     mutationFn: (updates: Partial<InsertCVProfile>) =>
-      apiRequest("/api/cv-profiles/default-profile", {
-        method: "PATCH",
-        body: JSON.stringify(updates),
-      }),
+      apiRequest("PATCH", "/api/cv-profiles/default-profile", updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cv-profiles/default-profile"] });
       setIsEditing(false);

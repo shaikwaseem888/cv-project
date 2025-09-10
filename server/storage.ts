@@ -1,22 +1,63 @@
-import { type CVProfile, type InsertCVProfile } from "@shared/schema";
-import { randomUUID } from "crypto";
+import {
+  users,
+  cvProfiles,
+  type User,
+  type UpsertUser,
+  type CVProfile,
+  type InsertCVProfile,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations
+  // (IMPORTANT) these user operations are mandatory for Replit Auth.
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  // CV operations
   getCVProfile(id: string): Promise<CVProfile | undefined>;
   getAllCVProfiles(): Promise<CVProfile[]>;
-  createCVProfile(profile: InsertCVProfile): Promise<CVProfile>;
+  createCVProfile(profile: InsertCVProfile & { id?: string }): Promise<CVProfile>;
   updateCVProfile(id: string, profile: Partial<InsertCVProfile>): Promise<CVProfile | undefined>;
   deleteCVProfile(id: string): Promise<boolean>;
 }
 
-export class MemStorage implements IStorage {
-  private cvProfiles: Map<string, CVProfile>;
+export class DatabaseStorage implements IStorage {
+  // User operations
+  // (IMPORTANT) these user operations are mandatory for Replit Auth.
 
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // CV operations
   constructor() {
-    this.cvProfiles = new Map();
-    
-    // Initialize with sample data
-    const sampleProfile: CVProfile = {
+    this.initializeSampleData();
+  }
+
+  private async initializeSampleData() {
+    // Check if default profile exists
+    const existing = await this.getCVProfile("default-profile");
+    if (existing) return;
+
+    // Create sample profile
+    const sampleProfile = {
       id: "default-profile",
       fullName: "John Anderson",
       jobTitle: "Senior Software Engineer",
@@ -107,7 +148,7 @@ export class MemStorage implements IStorage {
           id: "portfolio1",
           title: "E-Commerce Platform Redesign",
           description: "Complete redesign and rebuild of a multi-million dollar e-commerce platform serving 100K+ users daily",
-          type: "project",
+          type: "project" as const,
           url: "https://github.com/example/ecommerce-platform",
           imageUrl: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
           technologies: ["React", "Node.js", "PostgreSQL", "AWS", "Docker"],
@@ -117,7 +158,7 @@ export class MemStorage implements IStorage {
           id: "portfolio2",
           title: "AI-Powered Analytics Dashboard",
           description: "Real-time analytics dashboard with machine learning insights for business intelligence",
-          type: "demo",
+          type: "demo" as const,
           url: "https://demo.analytics-dashboard.com",
           videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
           imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
@@ -128,7 +169,7 @@ export class MemStorage implements IStorage {
           id: "portfolio3",
           title: "Mobile Banking App Demo",
           description: "Secure mobile banking application with biometric authentication and real-time notifications",
-          type: "video",
+          type: "video" as const,
           videoUrl: "https://www.youtube.com/watch?v=example",
           imageUrl: "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
           technologies: ["React Native", "Firebase", "Node.js", "Express"],
@@ -137,36 +178,39 @@ export class MemStorage implements IStorage {
       ]
     };
     
-    this.cvProfiles.set(sampleProfile.id, sampleProfile);
+    await this.createCVProfile(sampleProfile);
   }
 
   async getCVProfile(id: string): Promise<CVProfile | undefined> {
-    return this.cvProfiles.get(id);
+    const [profile] = await db.select().from(cvProfiles).where(eq(cvProfiles.id, id));
+    return profile;
   }
 
   async getAllCVProfiles(): Promise<CVProfile[]> {
-    return Array.from(this.cvProfiles.values());
+    return await db.select().from(cvProfiles);
   }
 
-  async createCVProfile(insertProfile: InsertCVProfile): Promise<CVProfile> {
-    const id = randomUUID();
-    const profile: CVProfile = { ...insertProfile, id };
-    this.cvProfiles.set(id, profile);
+  async createCVProfile(insertProfile: InsertCVProfile & { id?: string }): Promise<CVProfile> {
+    const [profile] = await db
+      .insert(cvProfiles)
+      .values(insertProfile)
+      .returning();
     return profile;
   }
 
   async updateCVProfile(id: string, updates: Partial<InsertCVProfile>): Promise<CVProfile | undefined> {
-    const existing = this.cvProfiles.get(id);
-    if (!existing) return undefined;
-    
-    const updated: CVProfile = { ...existing, ...updates };
-    this.cvProfiles.set(id, updated);
+    const [updated] = await db
+      .update(cvProfiles)
+      .set(updates)
+      .where(eq(cvProfiles.id, id))
+      .returning();
     return updated;
   }
 
   async deleteCVProfile(id: string): Promise<boolean> {
-    return this.cvProfiles.delete(id);
+    const result = await db.delete(cvProfiles).where(eq(cvProfiles.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

@@ -2,9 +2,25 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCVProfileSchema } from "@shared/schema";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
   // Get all CV profiles
   app.get("/api/cv-profiles", async (req, res) => {
     try {
@@ -28,8 +44,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create a new CV profile
-  app.post("/api/cv-profiles", async (req, res) => {
+  // Create a new CV profile (protected)
+  app.post("/api/cv-profiles", isAuthenticated, async (req, res) => {
     try {
       const validatedData = insertCVProfileSchema.parse(req.body);
       const profile = await storage.createCVProfile(validatedData);
@@ -45,8 +61,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update a CV profile
-  app.patch("/api/cv-profiles/:id", async (req, res) => {
+  // Update a CV profile (protected)
+  app.patch("/api/cv-profiles/:id", isAuthenticated, async (req, res) => {
     try {
       const updates = insertCVProfileSchema.partial().parse(req.body);
       const profile = await storage.updateCVProfile(req.params.id, updates);
@@ -65,8 +81,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete a CV profile
-  app.delete("/api/cv-profiles/:id", async (req, res) => {
+  // Delete a CV profile (protected)
+  app.delete("/api/cv-profiles/:id", isAuthenticated, async (req, res) => {
     try {
       const deleted = await storage.deleteCVProfile(req.params.id);
       if (!deleted) {
