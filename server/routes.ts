@@ -28,6 +28,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get a demo CV profile for non-authenticated users
+  app.get("/api/cv-profiles/demo", async (req, res) => {
+    try {
+      // Return a demo CV profile
+      const demoProfile = {
+        id: "demo",
+        userId: "demo-user",
+        fullName: "Demo User",
+        jobTitle: "Software Engineer",
+        tagline: "Building amazing applications with modern technologies",
+        email: "demo@example.com",
+        phone: "+1 (555) 123-4567",
+        location: "Demo City, Demo State",
+        linkedin: "demo-user",
+        careerSummary: "This is a demo CV profile. Sign up to create your own professional CV!",
+        experiences: [
+          {
+            id: "demo-exp1",
+            title: "Demo Position",
+            company: "Demo Company",
+            duration: "2023 - Present",
+            achievements: [
+              "This is a demo achievement",
+              "Create your account to build your own CV"
+            ]
+          }
+        ],
+        skills: {
+          frontend: ["React", "TypeScript"],
+          backend: ["Node.js", "Express"],
+          devops: ["Docker", "AWS"],
+          soft: ["Communication", "Problem Solving"]
+        },
+        education: {
+          degree: "Demo Degree",
+          institution: "Demo University",
+          duration: "2019 - 2023",
+          description: "Demo education description"
+        },
+        certifications: [],
+        awards: [],
+        portfolioShowcases: []
+      };
+      res.json(demoProfile);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch demo CV profile" });
+    }
+  });
+
   // Get a specific CV profile
   app.get("/api/cv-profiles/:id", async (req, res) => {
     try {
@@ -41,11 +90,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get current user's CV profile
+  app.get("/api/my-cv", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any).id;
+      let profile = await storage.getCVProfileByUserId(userId);
+      
+      // If user doesn't have a CV, create a default one
+      if (!profile) {
+        const defaultCV = {
+          userId: userId,
+          fullName: `${(req.user as any).firstName || ''} ${(req.user as any).lastName || ''}`.trim() || 'Your Name',
+          jobTitle: "Your Job Title",
+          tagline: "Your professional tagline",
+          email: (req.user as any).email || "your.email@example.com",
+          phone: "+1 (555) 123-4567",
+          location: "Your Location",
+          linkedin: "your-linkedin",
+          careerSummary: "Write a compelling summary of your career and achievements here.",
+          experiences: [],
+          skills: { frontend: [], backend: [], devops: [], soft: [] },
+          education: { degree: "", institution: "", duration: "", description: "" },
+          certifications: [],
+          awards: [],
+          portfolioShowcases: [],
+        };
+        profile = await storage.createCVProfile(defaultCV);
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching user CV:', error);
+      res.status(500).json({ message: "Failed to fetch CV profile" });
+    }
+  });
+
   // Create a new CV profile (protected)
   app.post("/api/cv-profiles", isAuthenticated, async (req, res) => {
     try {
+      const userId = (req.user as any).id;
       const validatedData = insertCVProfileSchema.parse(req.body);
-      const profile = await storage.createCVProfile(validatedData);
+      const profileWithUser = { ...validatedData, userId };
+      const profile = await storage.createCVProfile(profileWithUser);
       res.status(201).json(profile);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -58,15 +144,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update a CV profile (protected)
-  app.patch("/api/cv-profiles/:id", isAuthenticated, async (req, res) => {
+  // Update current user's CV profile
+  app.patch("/api/my-cv", isAuthenticated, async (req, res) => {
     try {
+      const userId = (req.user as any).id;
       const updates = insertCVProfileSchema.partial().parse(req.body);
-      const profile = await storage.updateCVProfile(req.params.id, updates);
+      
+      // Get user's current CV profile
+      let profile = await storage.getCVProfileByUserId(userId);
       if (!profile) {
         return res.status(404).json({ message: "CV profile not found" });
       }
-      res.json(profile);
+      
+      // Update the profile
+      const updatedProfile = await storage.updateCVProfile(profile.id, updates);
+      if (!updatedProfile) {
+        return res.status(404).json({ message: "Failed to update CV profile" });
+      }
+      res.json(updatedProfile);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid data", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to update CV profile" });
+    }
+  });
+
+  // Update a CV profile (protected - for admin or backwards compatibility)
+  app.patch("/api/cv-profiles/:id", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any).id;
+      const updates = insertCVProfileSchema.partial().parse(req.body);
+      
+      // Check if user owns this CV profile
+      const profile = await storage.getCVProfile(req.params.id);
+      if (!profile || profile.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const updatedProfile = await storage.updateCVProfile(req.params.id, updates);
+      if (!updatedProfile) {
+        return res.status(404).json({ message: "CV profile not found" });
+      }
+      res.json(updatedProfile);
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ 

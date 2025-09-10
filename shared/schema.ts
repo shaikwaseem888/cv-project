@@ -41,6 +41,7 @@ export const otpCodes = pgTable("otp_codes", {
 
 export const cvProfiles = pgTable("cv_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
   fullName: text("full_name").notNull(),
   jobTitle: text("job_title").notNull(),
   tagline: text("tagline").notNull(),

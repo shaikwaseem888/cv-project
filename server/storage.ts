@@ -25,6 +25,7 @@ export interface IStorage {
   // CV operations
   getCVProfile(id: string): Promise<CVProfile | undefined>;
   getAllCVProfiles(): Promise<CVProfile[]>;
+  getCVProfileByUserId(userId: string): Promise<CVProfile | undefined>;
   createCVProfile(profile: InsertCVProfile & { id?: string }): Promise<CVProfile>;
   updateCVProfile(id: string, profile: Partial<InsertCVProfile>): Promise<CVProfile | undefined>;
   deleteCVProfile(id: string): Promise<boolean>;
@@ -111,13 +112,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   private async initializeSampleData() {
-    // Check if default profile exists
-    const existing = await this.getCVProfile("default-profile");
+    // Get the default user
+    const defaultUser = await this.getUserByUsername("shaikwaseem888");
+    if (!defaultUser) return;
+
+    // Check if user already has a profile
+    const existing = await this.getCVProfileByUserId(defaultUser.id);
     if (existing) return;
 
-    // Create sample profile
+    // Create sample profile linked to user
     const sampleProfile = {
-      id: "default-profile",
+      userId: defaultUser.id,
       fullName: "John Anderson",
       jobTitle: "Senior Software Engineer",
       tagline: "Passionate full-stack developer with 8+ years of experience building scalable web applications and leading development teams.",
@@ -261,6 +266,11 @@ export class DatabaseStorage implements IStorage {
 
   async getCVProfile(id: string): Promise<CVProfile | undefined> {
     const [profile] = await db.select().from(cvProfiles).where(eq(cvProfiles.id, id));
+    return profile;
+  }
+
+  async getCVProfileByUserId(userId: string): Promise<CVProfile | undefined> {
+    const [profile] = await db.select().from(cvProfiles).where(eq(cvProfiles.userId, userId));
     return profile;
   }
 

@@ -12,6 +12,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={CVPage} />
+      <Route path="/cv/:id" component={CVPage} />
       <Route path="/admin" component={AdminPage} />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />

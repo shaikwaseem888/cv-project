@@ -27,14 +27,14 @@ export default function AdminPage() {
   const [portfolios, setPortfolios] = useState<PortfolioShowcase[]>([]);
 
   const { data: profile, isLoading } = useQuery<CVProfile>({
-    queryKey: ["/api/cv-profiles/default-profile"],
+    queryKey: ["/api/my-cv"],
   });
 
   const updateMutation = useMutation({
     mutationFn: (updates: Partial<InsertCVProfile>) =>
-      apiRequest("PATCH", "/api/cv-profiles/default-profile", updates),
+      apiRequest("PATCH", "/api/my-cv", updates),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/cv-profiles/default-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/my-cv"] });
       setIsEditing(false);
       toast({
         title: "Success!",

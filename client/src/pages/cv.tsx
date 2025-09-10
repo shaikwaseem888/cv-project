@@ -11,12 +11,18 @@ import { PortfolioShowcases } from "@/components/portfolio-showcases";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { Printer, Edit, LogIn } from "lucide-react";
+import { useParams } from "wouter";
 import type { CVProfile } from "@shared/schema";
 
 export default function CVPage() {
   const { isAuthenticated } = useAuth();
+  const { id } = useParams();
+  
+  // Use the ID from URL params, or fetch current user's CV if no ID provided
+  const apiEndpoint = id ? `/api/cv-profiles/${id}` : (isAuthenticated ? "/api/my-cv" : "/api/cv-profiles/demo");
+  
   const { data: profile, isLoading, error } = useQuery<CVProfile>({
-    queryKey: ["/api/cv-profiles/default-profile"],
+    queryKey: [apiEndpoint],
   });
 
   const handlePrint = () => {
@@ -104,7 +110,7 @@ export default function CVPage() {
             Download as PDF
           </Button>
           <div className="space-y-2">
-            {isAuthenticated ? (
+            {isAuthenticated && !id ? (
               <div className="flex flex-col gap-2">
                 <Button 
                   variant="outline" 
