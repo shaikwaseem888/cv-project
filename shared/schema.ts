@@ -18,6 +18,8 @@ export const cvProfiles = pgTable("cv_profiles", {
   skills: jsonb("skills").notNull().$type<Skills>(),
   education: jsonb("education").notNull().$type<Education>(),
   certifications: jsonb("certifications").notNull().$type<Certification[]>(),
+  awards: jsonb("awards").notNull().$type<Award[]>(),
+  portfolioShowcases: jsonb("portfolio_showcases").notNull().$type<PortfolioShowcase[]>(),
 });
 
 export const experienceSchema = z.object({
@@ -48,11 +50,33 @@ export const certificationSchema = z.object({
   icon: z.string().optional(),
 });
 
+export const awardSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  organization: z.string(),
+  year: z.string(),
+  description: z.string(),
+});
+
+export const portfolioShowcaseSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  type: z.enum(["project", "video", "demo"]),
+  url: z.string().optional(),
+  videoUrl: z.string().optional(),
+  imageUrl: z.string().optional(),
+  technologies: z.array(z.string()),
+  year: z.string(),
+});
+
 export const insertCVProfileSchema = createInsertSchema(cvProfiles, {
   experiences: z.array(experienceSchema),
   skills: skillsSchema,
   education: educationSchema,
   certifications: z.array(certificationSchema),
+  awards: z.array(awardSchema),
+  portfolioShowcases: z.array(portfolioShowcaseSchema),
 }).omit({
   id: true,
 });
@@ -61,5 +85,7 @@ export type Experience = z.infer<typeof experienceSchema>;
 export type Skills = z.infer<typeof skillsSchema>;
 export type Education = z.infer<typeof educationSchema>;
 export type Certification = z.infer<typeof certificationSchema>;
+export type Award = z.infer<typeof awardSchema>;
+export type PortfolioShowcase = z.infer<typeof portfolioShowcaseSchema>;
 export type InsertCVProfile = z.infer<typeof insertCVProfileSchema>;
 export type CVProfile = typeof cvProfiles.$inferSelect;

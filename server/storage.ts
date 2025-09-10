@@ -85,6 +85,55 @@ export class MemStorage implements IStorage {
           year: "2022",
           icon: "certificate"
         }
+      ],
+      awards: [
+        {
+          id: "award1",
+          title: "Best Innovation Award",
+          organization: "TechCorp Solutions",
+          year: "2023",
+          description: "Recognized for leading the development of an AI-powered customer service platform that reduced response time by 70%"
+        },
+        {
+          id: "award2",
+          title: "Employee of the Year",
+          organization: "InnovateTech Inc.",
+          year: "2021",
+          description: "Outstanding performance in delivering multiple high-impact projects and mentoring team members"
+        }
+      ],
+      portfolioShowcases: [
+        {
+          id: "portfolio1",
+          title: "E-Commerce Platform Redesign",
+          description: "Complete redesign and rebuild of a multi-million dollar e-commerce platform serving 100K+ users daily",
+          type: "project",
+          url: "https://github.com/example/ecommerce-platform",
+          imageUrl: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+          technologies: ["React", "Node.js", "PostgreSQL", "AWS", "Docker"],
+          year: "2023"
+        },
+        {
+          id: "portfolio2",
+          title: "AI-Powered Analytics Dashboard",
+          description: "Real-time analytics dashboard with machine learning insights for business intelligence",
+          type: "demo",
+          url: "https://demo.analytics-dashboard.com",
+          videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+          technologies: ["Vue.js", "Python", "TensorFlow", "MongoDB", "Kubernetes"],
+          year: "2022"
+        },
+        {
+          id: "portfolio3",
+          title: "Mobile Banking App Demo",
+          description: "Secure mobile banking application with biometric authentication and real-time notifications",
+          type: "video",
+          videoUrl: "https://www.youtube.com/watch?v=example",
+          imageUrl: "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+          technologies: ["React Native", "Firebase", "Node.js", "Express"],
+          year: "2021"
+        }
       ]
     };
     
