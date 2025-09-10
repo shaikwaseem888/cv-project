@@ -111,19 +111,138 @@
 
 /* Print styles */
 @media print {
+  /* Page setup */
+  @page {
+    margin: 0.75in;
+    size: A4;
+  }
+
+  /* Global styles for better PDF quality */
   body {
     background: white !important;
     color: black !important;
-    font-size: 12pt;
+    font-size: 11pt;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+
+  /* Typography improvements */
+  h1 { font-size: 22pt; margin: 0 0 8pt 0; }
+  h2 { font-size: 16pt; margin: 0 0 6pt 0; }
+  h3 { font-size: 14pt; margin: 0 0 4pt 0; }
+  h4 { font-size: 12pt; margin: 0 0 3pt 0; }
+  
+  /* Layout and spacing */
+  .max-w-4xl { max-width: none !important; }
+  .mx-auto { margin-left: 0 !important; margin-right: 0 !important; }
+  .px-6 { padding-left: 0 !important; padding-right: 0 !important; }
+  .py-8 { padding-top: 12pt !important; padding-bottom: 12pt !important; }
+  .space-y-12 > * + * { margin-top: 16pt !important; }
+  
+  /* Card styling for print */
+  .bg-card {
+    background: white !important;
+    border: 1pt solid #ddd !important;
+    box-shadow: none !important;
+  }
+  
+  /* Header adjustments - scoped to CV header */
+  .min-h-screen header {
+    background: white !important;
+    border-bottom: 2pt solid #333 !important;
+    padding-bottom: 12pt !important;
+    margin-bottom: 16pt !important;
+  }
+  
+  /* Contact information grid */
+  .grid-cols-1,
+  .sm\:grid-cols-2,
+  .lg\:grid-cols-2,
+  .xl\:grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8pt !important;
+  }
+  
+  /* Skills section optimization */
+  .grid-cols-2,
+  .md\:grid-cols-4 {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  
+  /* Portfolio section */
+  .md\:grid-cols-2 {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Typography enhancements for professional PDF */
+  body {
+    hyphens: auto;
+  }
+  
+  p, li {
+    widows: 2;
+    orphans: 2;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    break-after: avoid-page;
+  }
+  
+  /* Remove interactive elements */
   .no-print {
     display: none !important;
   }
+  
+  /* Page breaks */
   .print-break {
     page-break-after: always;
   }
-  .shadow-lg, .shadow-md, .shadow-sm {
+  
+  /* Prevent page breaks inside elements */
+  .bg-card,
+  .contact-item,
+  .work-experience-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  
+  /* Remove shadows and borders */
+  .shadow-lg, .shadow-md, .shadow-sm,
+  .shadow-2xl, .shadow-xl {
     box-shadow: none !important;
+  }
+  
+  /* Ensure images print well */
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  
+  /* Professional photo sizing for print */
+  .w-32.h-32 {
+    width: 72pt !important;
+    height: 72pt !important;
+  }
+  
+  /* Links styling for print */
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
+  
+  /* Button styling for print (though hidden) */
+  button {
+    display: none !important;
+  }
+  
+  /* Ensure proper contrast */
+  .text-muted-foreground {
+    color: #555 !important;
+  }
+  
+  .text-primary {
+    color: #333 !important;
   }
 }
 
