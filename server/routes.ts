@@ -77,6 +77,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get CV profile by username
+  app.get("/api/cv-profiles/by-username/:username", async (req, res) => {
+    try {
+      const user = await storage.getUserByUsername(req.params.username);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const profile = await storage.getCVProfileByUserId(user.id);
+      if (!profile) {
+        return res.status(404).json({ message: "CV profile not found" });
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch CV profile" });
+    }
+  });
+
   // Get a specific CV profile
   app.get("/api/cv-profiles/:id", async (req, res) => {
     try {

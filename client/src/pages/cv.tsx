@@ -16,10 +16,20 @@ import type { CVProfile } from "@shared/schema";
 
 export default function CVPage() {
   const { isAuthenticated } = useAuth();
-  const { id } = useParams();
+  const { id, username } = useParams();
   
-  // Use the ID from URL params, or fetch current user's CV if no ID provided
-  const apiEndpoint = id ? `/api/cv-profiles/${id}` : (isAuthenticated ? "/api/my-cv" : "/api/cv-profiles/demo");
+  // Determine which API endpoint to use based on URL parameters
+  let apiEndpoint: string;
+  if (id) {
+    // /cv/:id route
+    apiEndpoint = `/api/cv-profiles/${id}`;
+  } else if (username) {
+    // /:username route
+    apiEndpoint = `/api/cv-profiles/by-username/${username}`;
+  } else {
+    // Root route
+    apiEndpoint = isAuthenticated ? "/api/my-cv" : "/api/cv-profiles/demo";
+  }
   
   const { data: profile, isLoading, error } = useQuery<CVProfile>({
     queryKey: [apiEndpoint],
@@ -110,7 +120,7 @@ export default function CVPage() {
             Download as PDF
           </Button>
           <div className="space-y-2">
-            {isAuthenticated && !id ? (
+            {isAuthenticated && !id && !username ? (
               <div className="flex flex-col gap-2">
                 <Button 
                   variant="outline" 
