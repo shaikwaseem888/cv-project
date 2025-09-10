@@ -1,0 +1,735 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { Edit, Save, ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { Link } from "wouter";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase } from "@shared/schema";
+
+export default function AdminPage() {
+  const { toast } = useToast();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState<Partial<InsertCVProfile>>({});
+  const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [awards, setAwards] = useState<Award[]>([]);
+  const [portfolios, setPortfolios] = useState<PortfolioShowcase[]>([]);
+
+  const { data: profile, isLoading } = useQuery<CVProfile>({
+    queryKey: ["/api/cv-profiles/default-profile"],
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (updates: Partial<InsertCVProfile>) =>
+      apiRequest("PATCH", "/api/cv-profiles/default-profile", updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cv-profiles/default-profile"] });
+      setIsEditing(false);
+      toast({
+        title: "Success!",
+        description: "Your CV has been updated successfully.",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to update CV. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+      return;
+    }
+  }, [isAuthenticated, authLoading, toast]);
+
+  useEffect(() => {
+    if (profile && isEditing) {
+      setFormData({
+        fullName: profile.fullName,
+        jobTitle: profile.jobTitle,
+        tagline: profile.tagline,
+        email: profile.email,
+        phone: profile.phone,
+        location: profile.location,
+        linkedin: profile.linkedin,
+        photoUrl: profile.photoUrl || "",
+        careerSummary: profile.careerSummary,
+      });
+      setExperiences([...profile.experiences]);
+      setAwards([...profile.awards]);
+      setPortfolios([...profile.portfolioShowcases]);
+    }
+  }, [profile, isEditing]);
+
+  const handleSave = () => {
+    const completeUpdate = {
+      ...formData,
+      experiences,
+      awards,
+      portfolioShowcases: portfolios,
+    };
+    updateMutation.mutate(completeUpdate);
+  };
+
+  const addExperience = () => {
+    const newExp: Experience = {
+      id: `exp-${Date.now()}`,
+      title: "",
+      company: "",
+      duration: "",
+      achievements: [""]
+    };
+    setExperiences([...experiences, newExp]);
+  };
+
+  const updateExperience = (index: number, field: keyof Experience, value: any) => {
+    const updated = [...experiences];
+    updated[index] = { ...updated[index], [field]: value };
+    setExperiences(updated);
+  };
+
+  const removeExperience = (index: number) => {
+    setExperiences(experiences.filter((_, i) => i !== index));
+  };
+
+  const addAward = () => {
+    const newAward: Award = {
+      id: `award-${Date.now()}`,
+      title: "",
+      organization: "",
+      year: "",
+      description: ""
+    };
+    setAwards([...awards, newAward]);
+  };
+
+  const updateAward = (index: number, field: keyof Award, value: string) => {
+    const updated = [...awards];
+    updated[index] = { ...updated[index], [field]: value };
+    setAwards(updated);
+  };
+
+  const removeAward = (index: number) => {
+    setAwards(awards.filter((_, i) => i !== index));
+  };
+
+  const addPortfolio = () => {
+    const newPortfolio: PortfolioShowcase = {
+      id: `portfolio-${Date.now()}`,
+      title: "",
+      description: "",
+      type: "project",
+      technologies: [],
+      year: ""
+    };
+    setPortfolios([...portfolios, newPortfolio]);
+  };
+
+  const updatePortfolio = (index: number, field: keyof PortfolioShowcase, value: any) => {
+    const updated = [...portfolios];
+    updated[index] = { ...updated[index], [field]: value };
+    setPortfolios(updated);
+  };
+
+  const removePortfolio = (index: number) => {
+    setPortfolios(portfolios.filter((_, i) => i !== index));
+  };
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading CV data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-destructive mb-4">Failed to load CV profile</p>
+          <Button onClick={() => window.location.reload()}>Retry</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">CV Administration</h1>
+            <p className="text-muted-foreground">Update your CV information here</p>
+          </div>
+          <div className="flex gap-3">
+            <Button variant="outline" asChild data-testid="button-back-to-cv">
+              <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to CV
+              </Link>
+            </Button>
+            {!isEditing ? (
+              <Button onClick={() => setIsEditing(true)} data-testid="button-edit">
+                <Edit className="mr-2 h-4 w-4" />
+                Edit CV
+              </Button>
+            ) : (
+              <Button 
+                onClick={handleSave} 
+                disabled={updateMutation.isPending}
+                data-testid="button-save"
+              >
+                <Save className="mr-2 h-4 w-4" />
+                {updateMutation.isPending ? "Saving..." : "Save Changes"}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <Tabs defaultValue="personal" className="w-full">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="personal">Personal</TabsTrigger>
+            <TabsTrigger value="experience">Experience</TabsTrigger>
+            <TabsTrigger value="skills">Skills</TabsTrigger>
+            <TabsTrigger value="awards">Awards</TabsTrigger>
+            <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="personal" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Personal Information</CardTitle>
+                <CardDescription>
+                  Update your basic personal and contact information
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="fullName">Full Name</Label>
+                    {isEditing ? (
+                      <Input
+                        id="fullName"
+                        value={formData.fullName || ""}
+                        onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
+                        data-testid="input-full-name"
+                      />
+                    ) : (
+                      <p className="text-foreground font-medium" data-testid="text-full-name">
+                        {profile.fullName}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <Label htmlFor="jobTitle">Job Title</Label>
+                    {isEditing ? (
+                      <Input
+                        id="jobTitle"
+                        value={formData.jobTitle || ""}
+                        onChange={(e) => setFormData(prev => ({ ...prev, jobTitle: e.target.value }))}
+                        data-testid="input-job-title"
+                      />
+                    ) : (
+                      <p className="text-foreground font-medium" data-testid="text-job-title">
+                        {profile.jobTitle}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                
+                <div>
+                  <Label htmlFor="tagline">Professional Tagline</Label>
+                  {isEditing ? (
+                    <Textarea
+                      id="tagline"
+                      value={formData.tagline || ""}
+                      onChange={(e) => setFormData(prev => ({ ...prev, tagline: e.target.value }))}
+                      rows={2}
+                      data-testid="input-tagline"
+                    />
+                  ) : (
+                    <p className="text-foreground" data-testid="text-tagline">
+                      {profile.tagline}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="email">Email</Label>
+                    {isEditing ? (
+                      <Input
+                        id="email"
+                        type="email"
+                        value={formData.email || ""}
+                        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                        data-testid="input-email"
+                      />
+                    ) : (
+                      <p className="text-foreground font-medium" data-testid="text-email">
+                        {profile.email}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <Label htmlFor="phone">Phone</Label>
+                    {isEditing ? (
+                      <Input
+                        id="phone"
+                        value={formData.phone || ""}
+                        onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                        data-testid="input-phone"
+                      />
+                    ) : (
+                      <p className="text-foreground font-medium" data-testid="text-phone">
+                        {profile.phone}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="location">Location</Label>
+                    {isEditing ? (
+                      <Input
+                        id="location"
+                        value={formData.location || ""}
+                        onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
+                        data-testid="input-location"
+                      />
+                    ) : (
+                      <p className="text-foreground font-medium" data-testid="text-location">
+                        {profile.location}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <Label htmlFor="linkedin">LinkedIn Username</Label>
+                    {isEditing ? (
+                      <Input
+                        id="linkedin"
+                        value={formData.linkedin || ""}
+                        onChange={(e) => setFormData(prev => ({ ...prev, linkedin: e.target.value }))}
+                        data-testid="input-linkedin"
+                      />
+                    ) : (
+                      <p className="text-foreground font-medium" data-testid="text-linkedin">
+                        {profile.linkedin}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="photoUrl">Photo URL</Label>
+                  {isEditing ? (
+                    <Input
+                      id="photoUrl"
+                      value={formData.photoUrl || ""}
+                      onChange={(e) => setFormData(prev => ({ ...prev, photoUrl: e.target.value }))}
+                      placeholder="https://example.com/photo.jpg"
+                      data-testid="input-photo-url"
+                    />
+                  ) : (
+                    <p className="text-foreground font-medium" data-testid="text-photo-url">
+                      {profile.photoUrl || "No photo URL set"}
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Career Summary</CardTitle>
+                <CardDescription>
+                  Your professional summary and key achievements
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isEditing ? (
+                  <Textarea
+                    value={formData.careerSummary || ""}
+                    onChange={(e) => setFormData(prev => ({ ...prev, careerSummary: e.target.value }))}
+                    rows={8}
+                    data-testid="input-career-summary"
+                  />
+                ) : (
+                  <div className="prose prose-gray max-w-none" data-testid="text-career-summary">
+                    {profile.careerSummary.split('\n\n').map((paragraph, index) => (
+                      <p key={index} className="text-foreground leading-relaxed mb-4 last:mb-0">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="experience" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>Work Experience</CardTitle>
+                    <CardDescription>Manage your professional experience</CardDescription>
+                  </div>
+                  {isEditing && (
+                    <Button onClick={addExperience} size="sm">
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Experience
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {experiences.map((exp, index) => (
+                  <div key={exp.id} className="border rounded-lg p-4 space-y-4">
+                    {isEditing ? (
+                      <>
+                        <div className="flex justify-between items-start">
+                          <div className="grid grid-cols-2 gap-4 flex-1">
+                            <div>
+                              <Label>Job Title</Label>
+                              <Input
+                                value={exp.title}
+                                onChange={(e) => updateExperience(index, 'title', e.target.value)}
+                              />
+                            </div>
+                            <div>
+                              <Label>Company</Label>
+                              <Input
+                                value={exp.company}
+                                onChange={(e) => updateExperience(index, 'company', e.target.value)}
+                              />
+                            </div>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removeExperience(index)}
+                            className="ml-4"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div>
+                          <Label>Duration</Label>
+                          <Input
+                            value={exp.duration}
+                            onChange={(e) => updateExperience(index, 'duration', e.target.value)}
+                          />
+                        </div>
+                        <div>
+                          <Label>Achievements (one per line)</Label>
+                          <Textarea
+                            value={exp.achievements.join('\n')}
+                            onChange={(e) => updateExperience(index, 'achievements', e.target.value.split('\n'))}
+                            rows={3}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <h4 className="font-semibold">{exp.title}</h4>
+                          <p className="text-primary">{exp.company}</p>
+                          <p className="text-muted-foreground text-sm">{exp.duration}</p>
+                        </div>
+                        <ul className="list-disc pl-5 space-y-1">
+                          {exp.achievements.map((achievement, i) => (
+                            <li key={i} className="text-sm">{achievement}</li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="skills" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Skills & Technologies</CardTitle>
+                <CardDescription>Skills editing coming soon - complex nested structure</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center p-8 text-muted-foreground">
+                  Skills editing requires a more complex interface and will be implemented next.
+                  <br />
+                  Current skills are preserved and displayed on the main CV page.
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="awards" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>Awards & Recognition</CardTitle>
+                    <CardDescription>Manage your professional awards and recognition</CardDescription>
+                  </div>
+                  {isEditing && (
+                    <Button onClick={addAward} size="sm">
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Award
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {awards.map((award, index) => (
+                  <div key={award.id} className="border rounded-lg p-4 space-y-4">
+                    {isEditing ? (
+                      <>
+                        <div className="flex justify-between items-start">
+                          <div className="grid grid-cols-2 gap-4 flex-1">
+                            <div>
+                              <Label>Award Title</Label>
+                              <Input
+                                value={award.title}
+                                onChange={(e) => updateAward(index, 'title', e.target.value)}
+                              />
+                            </div>
+                            <div>
+                              <Label>Organization</Label>
+                              <Input
+                                value={award.organization}
+                                onChange={(e) => updateAward(index, 'organization', e.target.value)}
+                              />
+                            </div>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removeAward(index)}
+                            className="ml-4"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div>
+                          <Label>Year</Label>
+                          <Input
+                            value={award.year}
+                            onChange={(e) => updateAward(index, 'year', e.target.value)}
+                          />
+                        </div>
+                        <div>
+                          <Label>Description</Label>
+                          <Textarea
+                            value={award.description}
+                            onChange={(e) => updateAward(index, 'description', e.target.value)}
+                            rows={2}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <h4 className="font-semibold">{award.title}</h4>
+                          <p className="text-primary">{award.organization}</p>
+                          <p className="text-muted-foreground text-sm">{award.year}</p>
+                        </div>
+                        <p className="text-sm">{award.description}</p>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="portfolio" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>Portfolio Showcases</CardTitle>
+                    <CardDescription>Manage your project portfolio and demos</CardDescription>
+                  </div>
+                  {isEditing && (
+                    <Button onClick={addPortfolio} size="sm">
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add Portfolio Item
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {portfolios.map((portfolio, index) => (
+                  <div key={portfolio.id} className="border rounded-lg p-4 space-y-4">
+                    {isEditing ? (
+                      <>
+                        <div className="flex justify-between items-start">
+                          <div className="grid grid-cols-2 gap-4 flex-1">
+                            <div>
+                              <Label>Project Title</Label>
+                              <Input
+                                value={portfolio.title}
+                                onChange={(e) => updatePortfolio(index, 'title', e.target.value)}
+                              />
+                            </div>
+                            <div>
+                              <Label>Type</Label>
+                              <Select
+                                value={portfolio.type}
+                                onValueChange={(value) => updatePortfolio(index, 'type', value as "project" | "video" | "demo")}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="project">Project</SelectItem>
+                                  <SelectItem value="video">Video Demo</SelectItem>
+                                  <SelectItem value="demo">Live Demo</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removePortfolio(index)}
+                            className="ml-4"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div>
+                          <Label>Description</Label>
+                          <Textarea
+                            value={portfolio.description}
+                            onChange={(e) => updatePortfolio(index, 'description', e.target.value)}
+                            rows={2}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>URL</Label>
+                            <Input
+                              value={portfolio.url || ''}
+                              onChange={(e) => updatePortfolio(index, 'url', e.target.value)}
+                              placeholder="https://github.com/..."
+                            />
+                          </div>
+                          <div>
+                            <Label>Video URL</Label>
+                            <Input
+                              value={portfolio.videoUrl || ''}
+                              onChange={(e) => updatePortfolio(index, 'videoUrl', e.target.value)}
+                              placeholder="https://youtube.com/..."
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Image URL</Label>
+                            <Input
+                              value={portfolio.imageUrl || ''}
+                              onChange={(e) => updatePortfolio(index, 'imageUrl', e.target.value)}
+                              placeholder="https://example.com/image.jpg"
+                            />
+                          </div>
+                          <div>
+                            <Label>Year</Label>
+                            <Input
+                              value={portfolio.year}
+                              onChange={(e) => updatePortfolio(index, 'year', e.target.value)}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <Label>Technologies (comma-separated)</Label>
+                          <Input
+                            value={portfolio.technologies.join(', ')}
+                            onChange={(e) => updatePortfolio(index, 'technologies', e.target.value.split(', ').filter(t => t.trim()))}
+                            placeholder="React, Node.js, PostgreSQL"
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <h4 className="font-semibold">{portfolio.title}</h4>
+                          <p className="text-muted-foreground text-sm">{portfolio.type} • {portfolio.year}</p>
+                        </div>
+                        <p className="text-sm">{portfolio.description}</p>
+                        <div className="flex flex-wrap gap-1">
+                          {portfolio.technologies.map((tech, i) => (
+                            <span key={i} className="px-2 py-1 bg-secondary text-secondary-foreground text-xs rounded">
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                        {(portfolio.url || portfolio.videoUrl) && (
+                          <div className="flex gap-2">
+                            {portfolio.url && (
+                              <Button variant="outline" size="sm" asChild>
+                                <a href={portfolio.url} target="_blank" rel="noopener noreferrer">
+                                  View Project
+                                </a>
+                              </Button>
+                            )}
+                            {portfolio.videoUrl && (
+                              <Button variant="outline" size="sm" asChild>
+                                <a href={portfolio.videoUrl} target="_blank" rel="noopener noreferrer">
+                                  Watch Demo
+                                </a>
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

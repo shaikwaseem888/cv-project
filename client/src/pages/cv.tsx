@@ -9,10 +9,12 @@ import { Education } from "@/components/education";
 import { Awards } from "@/components/awards";
 import { PortfolioShowcases } from "@/components/portfolio-showcases";
 import { Button } from "@/components/ui/button";
-import { Printer, Edit } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { Printer, Edit, LogIn } from "lucide-react";
 import type { CVProfile } from "@shared/schema";
 
 export default function CVPage() {
+  const { isAuthenticated } = useAuth();
   const { data: profile, isLoading, error } = useQuery<CVProfile>({
     queryKey: ["/api/cv-profiles/default-profile"],
   });
@@ -102,17 +104,31 @@ export default function CVPage() {
             Download as PDF
           </Button>
           <div>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              asChild
-              data-testid="button-admin"
-            >
-              <a href="/admin">
-                <Edit className="mr-2 h-3 w-3" />
-                Edit CV
-              </a>
-            </Button>
+            {isAuthenticated ? (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                asChild
+                data-testid="button-admin"
+              >
+                <a href="/admin">
+                  <Edit className="mr-2 h-3 w-3" />
+                  Edit CV
+                </a>
+              </Button>
+            ) : (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                asChild
+                data-testid="button-login"
+              >
+                <a href="/api/login">
+                  <LogIn className="mr-2 h-3 w-3" />
+                  Login to Edit
+                </a>
+              </Button>
+            )}
           </div>
         </div>
       </main>
