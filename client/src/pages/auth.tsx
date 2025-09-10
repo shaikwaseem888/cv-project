@@ -41,7 +41,7 @@ export default function AuthPage() {
 
   // Redirect if already authenticated
   if (isAuthenticated) {
-    window.location.href = "/";
+    window.location.href = "/admin";
     return null;
   }
 
@@ -56,7 +56,7 @@ export default function AuthPage() {
         title: "Welcome!",
         description: "You have been logged in successfully.",
       });
-      window.location.href = "/";
+      window.location.href = "/admin";
     },
     onError: (error: Error) => {
       toast({
