@@ -10,6 +10,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(insertUser: InsertUser): Promise<User>;
   updateUserPassword(id: string, hashedPassword: string): Promise<void>;
+  updateUserTheme(id: string, theme: string): Promise<void>;
   createOTP(email: string, code: string): Promise<void>;
   verifyOTP(email: string, code: string): Promise<boolean>;
   markOTPAsUsed(email: string, code: string): Promise<void>;
@@ -52,6 +53,12 @@ export class DatabaseStorage implements IStorage {
   async updateUserPassword(id: string, hashedPassword: string): Promise<void> {
     await db.update(users)
       .set({ password: hashedPassword, updatedAt: new Date() })
+      .where(eq(users.id, id));
+  }
+
+  async updateUserTheme(id: string, theme: string): Promise<void> {
+    await db.update(users)
+      .set({ theme, updatedAt: new Date() })
       .where(eq(users.id, id));
   }
 

@@ -25,6 +25,7 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   resetToken: varchar("reset_token"),
   resetTokenExpires: timestamp("reset_token_expires"),
+  theme: varchar("theme").default("professional").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -131,6 +132,44 @@ export type Award = z.infer<typeof awardSchema>;
 export type PortfolioShowcase = z.infer<typeof portfolioShowcaseSchema>;
 export type InsertCVProfile = z.infer<typeof insertCVProfileSchema>;
 export type CVProfile = typeof cvProfiles.$inferSelect;
+// Theme definitions
+export const AVAILABLE_THEMES = {
+  professional: {
+    id: "professional",
+    name: "Professional",
+    description: "Clean and modern design with blue accents",
+    primaryColor: "hsl(221.2, 83.2%, 53.3%)",
+    backgroundColor: "hsl(210, 40%, 98%)",
+    cardColor: "hsl(0, 0%, 100%)",
+  },
+  elegant: {
+    id: "elegant",
+    name: "Elegant",
+    description: "Sophisticated design with purple tones",
+    primaryColor: "hsl(271, 81%, 56%)",
+    backgroundColor: "hsl(270, 20%, 98%)",
+    cardColor: "hsl(0, 0%, 100%)",
+  },
+  creative: {
+    id: "creative", 
+    name: "Creative",
+    description: "Vibrant and artistic with orange highlights",
+    primaryColor: "hsl(25, 95%, 53%)",
+    backgroundColor: "hsl(25, 25%, 98%)",
+    cardColor: "hsl(0, 0%, 100%)",
+  },
+  minimal: {
+    id: "minimal",
+    name: "Minimal",
+    description: "Simple and clean with gray tones",
+    primaryColor: "hsl(200, 6%, 50%)",
+    backgroundColor: "hsl(0, 0%, 98%)",
+    cardColor: "hsl(0, 0%, 100%)",
+  },
+} as const;
+
+export type ThemeId = keyof typeof AVAILABLE_THEMES;
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type OTPCode = typeof otpCodes.$inferSelect;

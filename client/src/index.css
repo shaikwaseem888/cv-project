@@ -99,6 +99,22 @@
   --shadow-2xl: 0px 2px 0px 0px hsl(221.2, 83.2%, 53.3% / 0.00);
 }
 
+/* Theme-specific overrides */
+.theme-elegant {
+  --primary: hsl(271, 81%, 56%);
+  --background: hsl(270, 20%, 98%);
+}
+
+.theme-creative {
+  --primary: hsl(25, 95%, 53%);
+  --background: hsl(25, 25%, 98%);
+}
+
+.theme-minimal {
+  --primary: hsl(200, 6%, 50%);
+  --background: hsl(0, 0%, 98%);
+}
+
 @layer base {
   * {
     @apply border-border;

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCVProfileSchema } from "@shared/schema";
+import { insertCVProfileSchema, AVAILABLE_THEMES } from "@shared/schema";
 import { setupAuth } from "./auth";
 import { ObjectStorageService } from "./objectStorage";
 import { z } from "zod";
@@ -107,6 +107,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(profile);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch CV profile" });
+    }
+  });
+
+  // Update user theme
+  app.patch("/api/user/theme", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any).id;
+      const { theme } = req.body;
+      
+      // Validate theme
+      if (!theme || !AVAILABLE_THEMES[theme as keyof typeof AVAILABLE_THEMES]) {
+        return res.status(400).json({ 
+          message: "Invalid theme", 
+          availableThemes: Object.keys(AVAILABLE_THEMES)
+        });
+      }
+      
+      await storage.updateUserTheme(userId, theme);
+      res.json({ message: "Theme updated successfully", theme });
+    } catch (error) {
+      console.error('Error updating theme:', error);
+      res.status(500).json({ message: "Failed to update theme" });
     }
   });
 

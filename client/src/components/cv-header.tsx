@@ -2,6 +2,7 @@ import type { CVProfile } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { LogIn, LogOut, UserPlus, Share2, Copy, Edit } from "lucide-react";
+import { ThemeSelector } from "./theme-selector";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -46,6 +47,9 @@ export function CVHeader({ profile }: CVHeaderProps) {
       <div className="bg-primary/5 border-b border-border print:hidden">
         <div className="max-w-4xl mx-auto px-6 py-3">
           <div className="flex justify-end items-center gap-3">
+            {/* Theme Selector */}
+            <ThemeSelector />
+            
             {/* Share CV Button */}
             <Button 
               variant="outline" 
