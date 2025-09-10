@@ -103,19 +103,33 @@ export default function CVPage() {
             <Printer className="mr-2 h-4 w-4" />
             Download as PDF
           </Button>
-          <div>
+          <div className="space-y-2">
             {isAuthenticated ? (
-              <Button 
-                variant="outline" 
-                size="sm" 
-                asChild
-                data-testid="button-admin"
-              >
-                <a href="/admin">
-                  <Edit className="mr-2 h-3 w-3" />
-                  Edit CV
-                </a>
-              </Button>
+              <div className="flex flex-col gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  asChild
+                  data-testid="button-admin"
+                >
+                  <a href="/admin">
+                    <Edit className="mr-2 h-3 w-3" />
+                    Edit CV
+                  </a>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={async () => {
+                    await fetch('/api/logout', { method: 'POST' });
+                    window.location.reload();
+                  }}
+                  data-testid="button-logout"
+                >
+                  <LogIn className="mr-2 h-3 w-3" />
+                  Logout
+                </Button>
+              </div>
             ) : (
               <Button 
                 variant="outline" 
