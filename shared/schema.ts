@@ -58,6 +58,7 @@ export const cvProfiles = pgTable("cv_profiles", {
   certifications: jsonb("certifications").notNull().$type<Certification[]>(),
   awards: jsonb("awards").notNull().$type<Award[]>(),
   portfolioShowcases: jsonb("portfolio_showcases").notNull().$type<PortfolioShowcase[]>(),
+  customSections: jsonb("custom_sections").notNull().default('[]').$type<CustomSection[]>(),
 });
 
 export const experienceSchema = z.object({
@@ -113,6 +114,20 @@ export const portfolioShowcaseSchema = z.object({
   year: z.string(),
 });
 
+// Custom section content types
+export const customSectionContentSchema = z.object({
+  id: z.string(),
+  type: z.enum(["text", "list", "experience", "project"]),
+  data: z.record(z.any()), // Flexible data structure
+});
+
+export const customSectionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  order: z.number(),
+  content: z.array(customSectionContentSchema),
+});
+
 export const insertCVProfileSchema = createInsertSchema(cvProfiles, {
   experiences: z.array(experienceSchema),
   skills: skillsSchema,
@@ -120,6 +135,7 @@ export const insertCVProfileSchema = createInsertSchema(cvProfiles, {
   certifications: z.array(certificationSchema),
   awards: z.array(awardSchema),
   portfolioShowcases: z.array(portfolioShowcaseSchema),
+  customSections: z.array(customSectionSchema),
 }).omit({
   id: true,
 });
@@ -130,6 +146,8 @@ export type Education = z.infer<typeof educationSchema>;
 export type Certification = z.infer<typeof certificationSchema>;
 export type Award = z.infer<typeof awardSchema>;
 export type PortfolioShowcase = z.infer<typeof portfolioShowcaseSchema>;
+export type CustomSectionContent = z.infer<typeof customSectionContentSchema>;
+export type CustomSection = z.infer<typeof customSectionSchema>;
 export type InsertCVProfile = z.infer<typeof insertCVProfileSchema>;
 export type CVProfile = typeof cvProfiles.$inferSelect;
 // Theme definitions
