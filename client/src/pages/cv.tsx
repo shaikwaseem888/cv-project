@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { CVHeader } from "@/components/cv-header";
+import { Navigation } from "@/components/navigation";
 import { ContactInfo } from "@/components/contact-info";
 import { CareerSummary } from "@/components/career-summary";
 import { WorkExperience } from "@/components/work-experience";
@@ -45,24 +46,37 @@ export default function CVPage() {
       {/* Header */}
       <CVHeader profile={profile} />
 
+      {/* Navigation */}
+      <Navigation className="no-print" />
+
       <main className="max-w-4xl mx-auto px-6 py-8 space-y-12">
         {/* Contact Information */}
-        <ContactInfo profile={profile} />
+        <section id="contact">
+          <ContactInfo profile={profile} />
+        </section>
 
         {/* Career Summary */}
-        <CareerSummary summary={profile.careerSummary} />
+        <section id="summary">
+          <CareerSummary summary={profile.careerSummary} />
+        </section>
 
         {/* Work Experience */}
-        <WorkExperience experiences={profile.experiences} />
+        <section id="experience">
+          <WorkExperience experiences={profile.experiences} />
+        </section>
 
         {/* Skills */}
-        <Skills skills={profile.skills} />
+        <section id="skills">
+          <Skills skills={profile.skills} />
+        </section>
 
         {/* Education */}
-        <Education 
-          education={profile.education} 
-          certifications={profile.certifications} 
-        />
+        <section id="education">
+          <Education 
+            education={profile.education} 
+            certifications={profile.certifications} 
+          />
+        </section>
 
         {/* Print Button */}
         <div className="no-print text-center">
