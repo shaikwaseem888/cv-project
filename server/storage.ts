@@ -1,19 +1,27 @@
 import {
   users,
   cvProfiles,
+  otpCodes,
   type User,
-  type UpsertUser,
+  type InsertUser,
   type CVProfile,
   type InsertCVProfile,
+  type OTPCode,
+  type InsertOTPCode,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, and, gt } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
-  // (IMPORTANT) these user operations are mandatory for Replit Auth.
   getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(insertUser: InsertUser): Promise<User>;
+  updateUserPassword(id: string, hashedPassword: string): Promise<void>;
+  createOTP(email: string, code: string): Promise<void>;
+  verifyOTP(email: string, code: string): Promise<boolean>;
+  markOTPAsUsed(email: string, code: string): Promise<void>;
   // CV operations
   getCVProfile(id: string): Promise<CVProfile | undefined>;
   getAllCVProfiles(): Promise<CVProfile[]>;
@@ -31,24 +39,75 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db
       .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
+      .values(insertUser)
       .returning();
     return user;
+  }
+
+  async updateUserPassword(id: string, hashedPassword: string): Promise<void> {
+    await db.update(users)
+      .set({ password: hashedPassword, updatedAt: new Date() })
+      .where(eq(users.id, id));
+  }
+
+  async createOTP(email: string, code: string): Promise<void> {
+    // First, expire any existing OTPs for this email
+    await db.update(otpCodes)
+      .set({ used: true })
+      .where(eq(otpCodes.email, email));
+    
+    // Create new OTP
+    await db.insert(otpCodes).values({
+      email,
+      code,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+    });
+  }
+
+  async verifyOTP(email: string, code: string): Promise<boolean> {
+    const [otp] = await db
+      .select()
+      .from(otpCodes)
+      .where(
+        and(
+          eq(otpCodes.email, email),
+          eq(otpCodes.code, code),
+          eq(otpCodes.used, false),
+          gt(otpCodes.expiresAt, new Date())
+        )
+      );
+    return !!otp;
+  }
+
+  async markOTPAsUsed(email: string, code: string): Promise<void> {
+    await db
+      .update(otpCodes)
+      .set({ used: true })
+      .where(
+        and(
+          eq(otpCodes.email, email),
+          eq(otpCodes.code, code)
+        )
+      );
   }
 
   // CV operations
   constructor() {
     this.initializeSampleData();
+    this.initializeDefaultUser();
   }
 
   private async initializeSampleData() {
@@ -179,6 +238,25 @@ export class DatabaseStorage implements IStorage {
     };
     
     await this.createCVProfile(sampleProfile);
+  }
+
+  private async initializeDefaultUser() {
+    // Check if default user exists
+    const existing = await this.getUserByUsername("shaikwaseem888");
+    if (existing) return;
+
+    // Import hash function from auth.ts (we'll need to create this user with hashed password)
+    const { hashPassword } = await import("./auth");
+    const hashedPassword = await hashPassword("Arwa@5813");
+
+    // Create default user
+    await this.createUser({
+      username: "shaikwaseem888",
+      email: "shaikwaseem888@gmail.com",
+      password: hashedPassword,
+      firstName: "Shaik",
+      lastName: "Waseem",
+    });
   }
 
   async getCVProfile(id: string): Promise<CVProfile | undefined> {
