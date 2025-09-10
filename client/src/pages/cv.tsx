@@ -8,6 +8,7 @@ import { Skills } from "@/components/skills";
 import { Education } from "@/components/education";
 import { Awards } from "@/components/awards";
 import { PortfolioShowcases } from "@/components/portfolio-showcases";
+import { CustomSectionsDisplay } from "@/components/custom-sections-display";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { Printer, Edit, LogIn } from "lucide-react";
@@ -107,6 +108,9 @@ export default function CVPage() {
         <section id="portfolio">
           <PortfolioShowcases showcases={profile.portfolioShowcases} />
         </section>
+
+        {/* Custom Sections */}
+        <CustomSectionsDisplay sections={profile.customSections || []} />
 
         {/* Print Button */}
         <div className="no-print text-center">
