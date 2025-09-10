@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, X, User, Briefcase, Code, GraduationCap, Mail } from "lucide-react";
+import { Menu, X, User, Briefcase, Code, GraduationCap, Mail, Trophy, MonitorPlay } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface NavigationProps {
@@ -15,6 +15,8 @@ export function Navigation({ className = "" }: NavigationProps) {
     { id: "experience", label: "Experience", icon: Briefcase },
     { id: "skills", label: "Skills", icon: Code },
     { id: "education", label: "Education", icon: GraduationCap },
+    { id: "awards", label: "Awards", icon: Trophy },
+    { id: "portfolio", label: "Portfolio", icon: MonitorPlay },
   ];
 
   const scrollToSection = (sectionId: string) => {

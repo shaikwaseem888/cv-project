@@ -6,6 +6,8 @@ import { CareerSummary } from "@/components/career-summary";
 import { WorkExperience } from "@/components/work-experience";
 import { Skills } from "@/components/skills";
 import { Education } from "@/components/education";
+import { Awards } from "@/components/awards";
+import { PortfolioShowcases } from "@/components/portfolio-showcases";
 import { Button } from "@/components/ui/button";
 import { Printer } from "lucide-react";
 import type { CVProfile } from "@shared/schema";
@@ -76,6 +78,16 @@ export default function CVPage() {
             education={profile.education} 
             certifications={profile.certifications} 
           />
+        </section>
+
+        {/* Awards */}
+        <section id="awards">
+          <Awards awards={profile.awards} />
+        </section>
+
+        {/* Portfolio Showcases */}
+        <section id="portfolio">
+          <PortfolioShowcases showcases={profile.portfolioShowcases} />
         </section>
 
         {/* Print Button */}
