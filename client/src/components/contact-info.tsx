@@ -22,7 +22,7 @@ export function ContactInfo({ profile }: ContactInfoProps) {
           <Mail className="text-primary w-5 h-5" />
           <div className="min-w-0 flex-1">
             <div className="text-sm text-muted-foreground">Email</div>
-            <div className="font-medium break-all">{profile.email}</div>
+            <div className="font-medium text-nowrap overflow-hidden text-ellipsis">{profile.email}</div>
           </div>
         </a>
         <a 
@@ -33,7 +33,7 @@ export function ContactInfo({ profile }: ContactInfoProps) {
           <Phone className="text-primary w-5 h-5" />
           <div className="min-w-0 flex-1">
             <div className="text-sm text-muted-foreground">Phone</div>
-            <div className="font-medium break-all">{profile.phone}</div>
+            <div className="font-medium text-nowrap overflow-hidden text-ellipsis">{profile.phone}</div>
           </div>
         </a>
         <div 
@@ -43,7 +43,7 @@ export function ContactInfo({ profile }: ContactInfoProps) {
           <MapPin className="text-primary w-5 h-5" />
           <div className="min-w-0 flex-1">
             <div className="text-sm text-muted-foreground">Location</div>
-            <div className="font-medium break-words">{profile.location}</div>
+            <div className="font-medium text-nowrap overflow-hidden text-ellipsis">{profile.location}</div>
           </div>
         </div>
         <a 
@@ -56,7 +56,7 @@ export function ContactInfo({ profile }: ContactInfoProps) {
           <FaLinkedin className="text-primary w-5 h-5" />
           <div className="min-w-0 flex-1">
             <div className="text-sm text-muted-foreground">LinkedIn</div>
-            <div className="font-medium break-all">{profile.linkedin}</div>
+            <div className="font-medium text-nowrap overflow-hidden text-ellipsis">{profile.linkedin}</div>
           </div>
         </a>
       </div>
