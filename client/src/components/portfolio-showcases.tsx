@@ -37,7 +37,7 @@ export function PortfolioShowcases({ showcases }: PortfolioShowcasesProps) {
       </h3>
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {showcases.map((showcase) => (
+        {showcases?.map((showcase) => (
           <div 
             key={showcase.id} 
             className="bg-muted/30 rounded-lg overflow-hidden hover:shadow-lg transition-shadow"
@@ -81,7 +81,7 @@ export function PortfolioShowcases({ showcases }: PortfolioShowcasesProps) {
               </p>
               
               <div className="flex flex-wrap gap-1 mb-4">
-                {showcase.technologies.map((tech) => (
+                {showcase.technologies?.map((tech) => (
                   <span
                     key={tech}
                     className="px-2 py-1 bg-secondary text-secondary-foreground text-xs rounded"

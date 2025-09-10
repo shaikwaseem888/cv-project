@@ -14,7 +14,7 @@ export function Awards({ awards }: AwardsProps) {
       </h3>
       
       <div className="space-y-6">
-        {awards.map((award) => (
+        {awards?.map((award) => (
           <div 
             key={award.id} 
             className="flex gap-4 p-4 bg-muted/50 rounded-lg"

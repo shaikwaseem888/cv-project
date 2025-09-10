@@ -9,7 +9,7 @@ import { Education } from "@/components/education";
 import { Awards } from "@/components/awards";
 import { PortfolioShowcases } from "@/components/portfolio-showcases";
 import { Button } from "@/components/ui/button";
-import { Printer } from "lucide-react";
+import { Printer, Edit } from "lucide-react";
 import type { CVProfile } from "@shared/schema";
 
 export default function CVPage() {
@@ -90,8 +90,8 @@ export default function CVPage() {
           <PortfolioShowcases showcases={profile.portfolioShowcases} />
         </section>
 
-        {/* Print Button */}
-        <div className="no-print text-center">
+        {/* Print Button & Admin Link */}
+        <div className="no-print text-center space-y-4">
           <Button 
             onClick={handlePrint}
             size="lg"
@@ -101,6 +101,19 @@ export default function CVPage() {
             <Printer className="mr-2 h-4 w-4" />
             Download as PDF
           </Button>
+          <div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              asChild
+              data-testid="button-admin"
+            >
+              <a href="/admin">
+                <Edit className="mr-2 h-3 w-3" />
+                Edit CV
+              </a>
+            </Button>
+          </div>
         </div>
       </main>
 
