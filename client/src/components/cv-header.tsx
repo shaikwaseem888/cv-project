@@ -1,7 +1,7 @@
 import type { CVProfile } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { LogIn, UserPlus, Share2, Copy } from "lucide-react";
+import { LogIn, LogOut, UserPlus, Share2, Copy, Edit } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -66,9 +66,10 @@ export function CVHeader({ profile }: CVHeaderProps) {
               )}
             </Button>
             
-            {/* Authentication buttons for non-owners */}
-            {!isOwner && (
+            {/* Authentication and owner controls */}
+            {!isAuthenticated ? (
               <>
+                {/* Show login/signup for non-authenticated users */}
                 <Button 
                   variant="outline" 
                   size="sm" 
@@ -89,6 +90,62 @@ export function CVHeader({ profile }: CVHeaderProps) {
                     <UserPlus className="mr-2 h-4 w-4" />
                     Sign Up
                   </a>
+                </Button>
+              </>
+            ) : isOwner ? (
+              <>
+                {/* Owner buttons - Edit CV and Logout */}
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  asChild
+                  data-testid="button-admin"
+                >
+                  <a href="/admin">
+                    <Edit className="mr-2 h-4 w-4" />
+                    Edit CV
+                  </a>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={async () => {
+                    await fetch('/api/logout', { method: 'POST' });
+                    window.location.href = '/';
+                  }}
+                  data-testid="button-logout"
+                  aria-label="Logout from account"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                {/* Authenticated non-owner - View My CV and Logout */}
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  asChild
+                  data-testid="button-my-cv"
+                >
+                  <a href="/cv">
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    View My CV
+                  </a>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={async () => {
+                    await fetch('/api/logout', { method: 'POST' });
+                    window.location.href = '/';
+                  }}
+                  data-testid="button-logout"
+                  aria-label="Logout from account"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
                 </Button>
               </>
             )}
