@@ -13,16 +13,16 @@ export function ContactInfo({ profile }: ContactInfoProps) {
         <Mail className="text-primary h-6 w-6" />
         Contact Information
       </h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
         <a 
           href={`mailto:${profile.email}`}
           className="contact-item flex items-center gap-3 p-3 rounded-md hover:bg-accent transition-colors cursor-pointer"
           data-testid="contact-email"
         >
           <Mail className="text-primary w-5 h-5" />
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="text-sm text-muted-foreground">Email</div>
-            <div className="font-medium">{profile.email}</div>
+            <div className="font-medium break-all">{profile.email}</div>
           </div>
         </a>
         <a 
@@ -31,9 +31,9 @@ export function ContactInfo({ profile }: ContactInfoProps) {
           data-testid="contact-phone"
         >
           <Phone className="text-primary w-5 h-5" />
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="text-sm text-muted-foreground">Phone</div>
-            <div className="font-medium">{profile.phone}</div>
+            <div className="font-medium break-all">{profile.phone}</div>
           </div>
         </a>
         <div 
@@ -41,9 +41,9 @@ export function ContactInfo({ profile }: ContactInfoProps) {
           data-testid="contact-location"
         >
           <MapPin className="text-primary w-5 h-5" />
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="text-sm text-muted-foreground">Location</div>
-            <div className="font-medium">{profile.location}</div>
+            <div className="font-medium break-words">{profile.location}</div>
           </div>
         </div>
         <a 
@@ -54,9 +54,9 @@ export function ContactInfo({ profile }: ContactInfoProps) {
           data-testid="contact-linkedin"
         >
           <FaLinkedin className="text-primary w-5 h-5" />
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="text-sm text-muted-foreground">LinkedIn</div>
-            <div className="font-medium">{profile.linkedin}</div>
+            <div className="font-medium break-all">{profile.linkedin}</div>
           </div>
         </a>
       </div>
