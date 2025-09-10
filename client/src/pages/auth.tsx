@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,12 +38,6 @@ export default function AuthPage() {
     confirmPassword: "",
   });
   const [otpSent, setOtpSent] = useState(false);
-
-  // Redirect if already authenticated
-  if (isAuthenticated) {
-    window.location.href = "/admin";
-    return null;
-  }
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: { username: string; password: string }) => {
@@ -131,6 +125,13 @@ export default function AuthPage() {
       });
     },
   });
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      window.location.href = "/admin";
+    }
+  }, [isAuthenticated]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
