@@ -123,7 +123,7 @@ export default function CVPage() {
                 asChild
                 data-testid="button-login"
               >
-                <a href="/api/login">
+                <a href="/auth">
                   <LogIn className="mr-2 h-3 w-3" />
                   Login to Edit
                 </a>

@@ -38,7 +38,8 @@ export function setupAuth(app: Express) {
     saveUninitialized: false,
     store: new PostgresSessionStore({
       conString: process.env.DATABASE_URL,
-      createTableIfMissing: true,\n      tableName: 'sessions',
+      createTableIfMissing: true,
+      tableName: 'sessions',
     }),
   };
 
