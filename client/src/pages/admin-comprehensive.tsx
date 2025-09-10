@@ -14,7 +14,8 @@ import { Edit, Save, ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { VideoUploader } from "@/components/VideoUploader";
-import type { CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase, Skills } from "@shared/schema";
+import { SectionManager } from "@/components/section-manager";
+import type { CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase, Skills, CustomSection } from "@shared/schema";
 
 export default function AdminPage() {
   const { toast } = useToast();
@@ -25,6 +26,7 @@ export default function AdminPage() {
   const [skills, setSkills] = useState<Skills>({ frontend: [], backend: [], devops: [], soft: [] });
   const [awards, setAwards] = useState<Award[]>([]);
   const [portfolios, setPortfolios] = useState<PortfolioShowcase[]>([]);
+  const [customSections, setCustomSections] = useState<CustomSection[]>([]);
 
   const { data: profile, isLoading } = useQuery<CVProfile>({
     queryKey: ["/api/my-cv"],
@@ -92,6 +94,7 @@ export default function AdminPage() {
       setSkills({ ...profile.skills });
       setAwards([...profile.awards]);
       setPortfolios([...profile.portfolioShowcases]);
+      setCustomSections([...profile.customSections || []]);
     }
   }, [profile, isEditing]);
 
@@ -102,6 +105,7 @@ export default function AdminPage() {
       skills,
       awards,
       portfolioShowcases: portfolios,
+      customSections,
     };
     updateMutation.mutate(completeUpdate);
   };
@@ -231,12 +235,13 @@ export default function AdminPage() {
         </div>
 
         <Tabs defaultValue="personal" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="personal">Personal</TabsTrigger>
             <TabsTrigger value="experience">Experience</TabsTrigger>
             <TabsTrigger value="skills">Skills</TabsTrigger>
             <TabsTrigger value="awards">Awards</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
+            <TabsTrigger value="custom">Sections</TabsTrigger>
           </TabsList>
 
           <TabsContent value="personal" className="space-y-6">
@@ -900,6 +905,14 @@ export default function AdminPage() {
                 ))}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="custom" className="space-y-6">
+            <SectionManager 
+              sections={customSections}
+              onSectionsChange={setCustomSections}
+              isEditing={isEditing}
+            />
           </TabsContent>
         </Tabs>
       </div>
