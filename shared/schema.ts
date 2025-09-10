@@ -62,7 +62,12 @@ export const experienceSchema = z.object({
   id: z.string(),
   title: z.string(),
   company: z.string(),
-  duration: z.string(),
+  duration: z.string(), // Keep for backward compatibility
+  startMonth: z.string().optional(),
+  startYear: z.string().optional(),
+  endMonth: z.string().optional(),
+  endYear: z.string().optional(),
+  currentlyWorking: z.boolean().optional(),
   achievements: z.array(z.string()),
 });
 

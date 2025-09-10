@@ -13,7 +13,7 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import { Edit, Save, ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase } from "@shared/schema";
+import type { CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase, Skills } from "@shared/schema";
 
 export default function AdminPage() {
   const { toast } = useToast();
@@ -21,6 +21,7 @@ export default function AdminPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<Partial<InsertCVProfile>>({});
   const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [skills, setSkills] = useState<Skills>({ frontend: [], backend: [], devops: [], soft: [] });
   const [awards, setAwards] = useState<Award[]>([]);
   const [portfolios, setPortfolios] = useState<PortfolioShowcase[]>([]);
 
@@ -87,6 +88,7 @@ export default function AdminPage() {
         careerSummary: profile.careerSummary,
       });
       setExperiences([...profile.experiences]);
+      setSkills({ ...profile.skills });
       setAwards([...profile.awards]);
       setPortfolios([...profile.portfolioShowcases]);
     }
@@ -96,6 +98,7 @@ export default function AdminPage() {
     const completeUpdate = {
       ...formData,
       experiences,
+      skills,
       awards,
       portfolioShowcases: portfolios,
     };
@@ -108,6 +111,11 @@ export default function AdminPage() {
       title: "",
       company: "",
       duration: "",
+      startMonth: "",
+      startYear: "",
+      endMonth: "",
+      endYear: "",
+      currentlyWorking: false,
       achievements: [""]
     };
     setExperiences([...experiences, newExp]);
@@ -450,12 +458,83 @@ export default function AdminPage() {
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
-                        <div>
-                          <Label>Duration</Label>
-                          <Input
-                            value={exp.duration}
-                            onChange={(e) => updateExperience(index, 'duration', e.target.value)}
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Start Date</Label>
+                            <div className="flex gap-2">
+                              <Select
+                                value={exp.startMonth || ""}
+                                onValueChange={(value) => updateExperience(index, 'startMonth', value)}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Month" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="January">January</SelectItem>
+                                  <SelectItem value="February">February</SelectItem>
+                                  <SelectItem value="March">March</SelectItem>
+                                  <SelectItem value="April">April</SelectItem>
+                                  <SelectItem value="May">May</SelectItem>
+                                  <SelectItem value="June">June</SelectItem>
+                                  <SelectItem value="July">July</SelectItem>
+                                  <SelectItem value="August">August</SelectItem>
+                                  <SelectItem value="September">September</SelectItem>
+                                  <SelectItem value="October">October</SelectItem>
+                                  <SelectItem value="November">November</SelectItem>
+                                  <SelectItem value="December">December</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <Input
+                                placeholder="Year"
+                                value={exp.startYear || ""}
+                                onChange={(e) => updateExperience(index, 'startYear', e.target.value)}
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <Label>End Date</Label>
+                            <div className="flex gap-2">
+                              <Select
+                                value={exp.endMonth || ""}
+                                onValueChange={(value) => updateExperience(index, 'endMonth', value)}
+                                disabled={exp.currentlyWorking}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Month" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="January">January</SelectItem>
+                                  <SelectItem value="February">February</SelectItem>
+                                  <SelectItem value="March">March</SelectItem>
+                                  <SelectItem value="April">April</SelectItem>
+                                  <SelectItem value="May">May</SelectItem>
+                                  <SelectItem value="June">June</SelectItem>
+                                  <SelectItem value="July">July</SelectItem>
+                                  <SelectItem value="August">August</SelectItem>
+                                  <SelectItem value="September">September</SelectItem>
+                                  <SelectItem value="October">October</SelectItem>
+                                  <SelectItem value="November">November</SelectItem>
+                                  <SelectItem value="December">December</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <Input
+                                placeholder="Year"
+                                value={exp.endYear || ""}
+                                onChange={(e) => updateExperience(index, 'endYear', e.target.value)}
+                                disabled={exp.currentlyWorking}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <input
+                            type="checkbox"
+                            id={`currently-working-${index}`}
+                            checked={exp.currentlyWorking || false}
+                            onChange={(e) => updateExperience(index, 'currentlyWorking', e.target.checked)}
+                            className="rounded"
                           />
+                          <Label htmlFor={`currently-working-${index}`}>Currently working here</Label>
                         </div>
                         <div>
                           <Label>Achievements (one per line)</Label>
@@ -490,14 +569,100 @@ export default function AdminPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Skills & Technologies</CardTitle>
-                <CardDescription>Skills editing coming soon - complex nested structure</CardDescription>
+                <CardDescription>Manage your technical and soft skills by category</CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="text-center p-8 text-muted-foreground">
-                  Skills editing requires a more complex interface and will be implemented next.
-                  <br />
-                  Current skills are preserved and displayed on the main CV page.
-                </div>
+              <CardContent className="space-y-6">
+                {isEditing ? (
+                  <div className="space-y-6">
+                    <div>
+                      <Label>Frontend Technologies</Label>
+                      <Textarea
+                        value={skills.frontend.join('\n')}
+                        onChange={(e) => setSkills(prev => ({ ...prev, frontend: e.target.value.split('\n').filter(s => s.trim()) }))}
+                        placeholder="React\nVue.js\nTypeScript\nTailwind CSS"
+                        rows={4}
+                        data-testid="input-frontend-skills"
+                      />
+                      <p className="text-sm text-muted-foreground mt-1">Enter one skill per line</p>
+                    </div>
+                    <div>
+                      <Label>Backend Technologies</Label>
+                      <Textarea
+                        value={skills.backend.join('\n')}
+                        onChange={(e) => setSkills(prev => ({ ...prev, backend: e.target.value.split('\n').filter(s => s.trim()) }))}
+                        placeholder="Node.js\nPython\nPostgreSQL\nMongoDB"
+                        rows={4}
+                        data-testid="input-backend-skills"
+                      />
+                      <p className="text-sm text-muted-foreground mt-1">Enter one skill per line</p>
+                    </div>
+                    <div>
+                      <Label>DevOps & Tools</Label>
+                      <Textarea
+                        value={skills.devops.join('\n')}
+                        onChange={(e) => setSkills(prev => ({ ...prev, devops: e.target.value.split('\n').filter(s => s.trim()) }))}
+                        placeholder="Docker\nKubernetes\nAWS\nGitHub Actions"
+                        rows={4}
+                        data-testid="input-devops-skills"
+                      />
+                      <p className="text-sm text-muted-foreground mt-1">Enter one skill per line</p>
+                    </div>
+                    <div>
+                      <Label>Soft Skills</Label>
+                      <Textarea
+                        value={skills.soft.join('\n')}
+                        onChange={(e) => setSkills(prev => ({ ...prev, soft: e.target.value.split('\n').filter(s => s.trim()) }))}
+                        placeholder="Team Leadership\nProject Management\nCross-functional Collaboration"
+                        rows={4}
+                        data-testid="input-soft-skills"
+                      />
+                      <p className="text-sm text-muted-foreground mt-1">Enter one skill per line</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    <div>
+                      <h4 className="font-semibold mb-2">Frontend Technologies</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {profile.skills.frontend.map((skill, i) => (
+                          <span key={i} className="px-2 py-1 bg-blue-100 text-blue-800 rounded-md text-sm">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold mb-2">Backend Technologies</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {profile.skills.backend.map((skill, i) => (
+                          <span key={i} className="px-2 py-1 bg-green-100 text-green-800 rounded-md text-sm">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold mb-2">DevOps & Tools</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {profile.skills.devops.map((skill, i) => (
+                          <span key={i} className="px-2 py-1 bg-purple-100 text-purple-800 rounded-md text-sm">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold mb-2">Soft Skills</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {profile.skills.soft.map((skill, i) => (
+                          <span key={i} className="px-2 py-1 bg-orange-100 text-orange-800 rounded-md text-sm">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
