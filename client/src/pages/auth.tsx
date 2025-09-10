@@ -39,6 +39,14 @@ export default function AuthPage() {
   });
   const [otpSent, setOtpSent] = useState(false);
 
+  // Signup form state
+  const [signupData, setSignupData] = useState({
+    username: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
   const loginMutation = useMutation({
     mutationFn: async (credentials: { username: string; password: string }) => {
       const res = await apiRequest("POST", "/api/login", credentials);
@@ -126,6 +134,28 @@ export default function AuthPage() {
     },
   });
 
+  const signupMutation = useMutation({
+    mutationFn: async (credentials: { username: string; email: string; password: string }) => {
+      const res = await apiRequest("POST", "/api/register", credentials);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      toast({
+        title: "Welcome!",
+        description: "Account created successfully. You are now logged in.",
+      });
+      window.location.href = "/admin";
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Signup failed",
+        description: error.message.includes("400") ? "Username or email already exists" : error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
@@ -208,6 +238,31 @@ export default function AuthPage() {
     });
   };
 
+  const handleSignup = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!signupData.username || !signupData.email || !signupData.password || !signupData.confirmPassword) {
+      toast({
+        title: "Error",
+        description: "Please fill in all fields",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (signupData.password !== signupData.confirmPassword) {
+      toast({
+        title: "Error",
+        description: "Passwords do not match",
+        variant: "destructive",
+      });
+      return;
+    }
+    signupMutation.mutate({
+      username: signupData.username,
+      email: signupData.email,
+      password: signupData.password,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       <div className="container mx-auto px-4 py-8">
@@ -231,8 +286,9 @@ export default function AuthPage() {
             </CardHeader>
             <CardContent>
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className="grid w-full grid-cols-4">
                   <TabsTrigger value="login">Login</TabsTrigger>
+                  <TabsTrigger value="signup">Sign Up</TabsTrigger>
                   <TabsTrigger value="change-password">Change Password</TabsTrigger>
                   <TabsTrigger value="forgot">Forgot Password</TabsTrigger>
                 </TabsList>
@@ -279,6 +335,74 @@ export default function AuthPage() {
                     >
                       <LogIn className="mr-2 h-4 w-4" />
                       {loginMutation.isPending ? "Logging in..." : "Login"}
+                    </Button>
+                  </form>
+                </TabsContent>
+
+                <TabsContent value="signup" className="space-y-4">
+                  <form onSubmit={handleSignup} className="space-y-4">
+                    <div>
+                      <Label htmlFor="signup-username">Username</Label>
+                      <Input
+                        id="signup-username"
+                        value={signupData.username}
+                        onChange={(e) => setSignupData(prev => ({ ...prev, username: e.target.value }))}
+                        placeholder="Choose a username"
+                        data-testid="input-signup-username"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="signup-email">Email</Label>
+                      <Input
+                        id="signup-email"
+                        type="email"
+                        value={signupData.email}
+                        onChange={(e) => setSignupData(prev => ({ ...prev, email: e.target.value }))}
+                        placeholder="Enter your email address"
+                        data-testid="input-signup-email"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="signup-password">Password</Label>
+                      <div className="relative">
+                        <Input
+                          id="signup-password"
+                          type={showPassword ? "text" : "password"}
+                          value={signupData.password}
+                          onChange={(e) => setSignupData(prev => ({ ...prev, password: e.target.value }))}
+                          placeholder="Create a password"
+                          data-testid="input-signup-password"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3"
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="signup-confirm-password">Confirm Password</Label>
+                      <Input
+                        id="signup-confirm-password"
+                        type={showPassword ? "text" : "password"}
+                        value={signupData.confirmPassword}
+                        onChange={(e) => setSignupData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                        placeholder="Confirm your password"
+                        data-testid="input-signup-confirm-password"
+                      />
+                    </div>
+                    <Button
+                      type="submit"
+                      className="w-full"
+                      disabled={signupMutation.isPending}
+                      data-testid="button-signup"
+                    >
+                      <LogIn className="mr-2 h-4 w-4" />
+                      {signupMutation.isPending ? "Creating Account..." : "Create Account"}
                     </Button>
                   </form>
                 </TabsContent>
