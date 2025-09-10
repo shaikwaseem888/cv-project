@@ -13,6 +13,7 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import { Edit, Save, ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { VideoUploader } from "@/components/VideoUploader";
 import type { CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase, Skills } from "@shared/schema";
 
 export default function AdminPage() {
@@ -824,7 +825,7 @@ export default function AdminPage() {
                             <Input
                               value={portfolio.videoUrl || ''}
                               onChange={(e) => updatePortfolio(index, 'videoUrl', e.target.value)}
-                              placeholder="https://youtube.com/..."
+                              placeholder="https://youtube.com/... or upload a video below"
                             />
                           </div>
                         </div>
@@ -845,12 +846,19 @@ export default function AdminPage() {
                             />
                           </div>
                         </div>
-                        <div>
-                          <Label>Technologies (comma-separated)</Label>
-                          <Input
-                            value={portfolio.technologies.join(', ')}
-                            onChange={(e) => updatePortfolio(index, 'technologies', e.target.value.split(', ').filter(t => t.trim()))}
-                            placeholder="React, Node.js, PostgreSQL"
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Technologies (comma-separated)</Label>
+                            <Input
+                              value={portfolio.technologies.join(', ')}
+                              onChange={(e) => updatePortfolio(index, 'technologies', e.target.value.split(', ').filter(t => t.trim()))}
+                              placeholder="React, Node.js, PostgreSQL"
+                            />
+                          </div>
+                          <VideoUploader
+                            value={portfolio.videoUrl || ''}
+                            onChange={(url) => updatePortfolio(index, 'videoUrl', url)}
+                            disabled={false}
                           />
                         </div>
                       </>

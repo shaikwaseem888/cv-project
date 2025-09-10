@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCVProfileSchema } from "@shared/schema";
 import { setupAuth } from "./auth";
+import { ObjectStorageService } from "./objectStorage";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -87,6 +88,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ message: "Failed to delete CV profile" });
+    }
+  });
+
+  // Video upload endpoint (protected)
+  app.post("/api/videos/upload", isAuthenticated, async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getVideoUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Video upload URL generation error:", error);
+      res.status(500).json({ message: "Failed to generate upload URL" });
     }
   });
 
