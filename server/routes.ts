@@ -90,7 +90,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "CV profile not found" });
       }
       
-      res.json(profile);
+      // Add username to the response for generating shareable URLs
+      res.json({ ...profile, ownerUsername: user.username });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch CV profile" });
     }
@@ -113,6 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/my-cv", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.user as any).id;
+      const username = (req.user as any).username;
       let profile = await storage.getCVProfileByUserId(userId);
       
       // If user doesn't have a CV, create a default one
@@ -137,7 +139,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         profile = await storage.createCVProfile(defaultCV);
       }
       
-      res.json(profile);
+      // Add username to the response for generating shareable URLs
+      res.json({ ...profile, ownerUsername: username });
     } catch (error) {
       console.error('Error fetching user CV:', error);
       res.status(500).json({ message: "Failed to fetch CV profile" });
