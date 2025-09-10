@@ -1,0 +1,91 @@
+import { useQuery } from "@tanstack/react-query";
+import { CVHeader } from "@/components/cv-header";
+import { ContactInfo } from "@/components/contact-info";
+import { CareerSummary } from "@/components/career-summary";
+import { WorkExperience } from "@/components/work-experience";
+import { Skills } from "@/components/skills";
+import { Education } from "@/components/education";
+import { Button } from "@/components/ui/button";
+import { Printer } from "lucide-react";
+import type { CVProfile } from "@shared/schema";
+
+export default function CVPage() {
+  const { data: profile, isLoading, error } = useQuery<CVProfile>({
+    queryKey: ["/api/cv-profiles/default-profile"],
+  });
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading CV...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !profile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-destructive mb-4">Failed to load CV profile</p>
+          <Button onClick={() => window.location.reload()}>Retry</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <CVHeader profile={profile} />
+
+      <main className="max-w-4xl mx-auto px-6 py-8 space-y-12">
+        {/* Contact Information */}
+        <ContactInfo profile={profile} />
+
+        {/* Career Summary */}
+        <CareerSummary summary={profile.careerSummary} />
+
+        {/* Work Experience */}
+        <WorkExperience experiences={profile.experiences} />
+
+        {/* Skills */}
+        <Skills skills={profile.skills} />
+
+        {/* Education */}
+        <Education 
+          education={profile.education} 
+          certifications={profile.certifications} 
+        />
+
+        {/* Print Button */}
+        <div className="no-print text-center">
+          <Button 
+            onClick={handlePrint}
+            size="lg"
+            className="shadow-md hover:shadow-lg"
+            data-testid="button-print"
+          >
+            <Printer className="mr-2 h-4 w-4" />
+            Download as PDF
+          </Button>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="no-print bg-card border-t border-border mt-12">
+        <div className="max-w-4xl mx-auto px-6 py-8 text-center">
+          <p className="text-muted-foreground">
+            © 2024 {profile.fullName}. This CV was built with modern web technologies for optimal viewing and printing.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}

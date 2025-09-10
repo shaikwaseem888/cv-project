@@ -1,0 +1,123 @@
+import { type CVProfile, type InsertCVProfile } from "@shared/schema";
+import { randomUUID } from "crypto";
+
+export interface IStorage {
+  getCVProfile(id: string): Promise<CVProfile | undefined>;
+  getAllCVProfiles(): Promise<CVProfile[]>;
+  createCVProfile(profile: InsertCVProfile): Promise<CVProfile>;
+  updateCVProfile(id: string, profile: Partial<InsertCVProfile>): Promise<CVProfile | undefined>;
+  deleteCVProfile(id: string): Promise<boolean>;
+}
+
+export class MemStorage implements IStorage {
+  private cvProfiles: Map<string, CVProfile>;
+
+  constructor() {
+    this.cvProfiles = new Map();
+    
+    // Initialize with sample data
+    const sampleProfile: CVProfile = {
+      id: "default-profile",
+      fullName: "John Anderson",
+      jobTitle: "Senior Software Engineer",
+      tagline: "Passionate full-stack developer with 8+ years of experience building scalable web applications and leading development teams.",
+      email: "john.anderson@email.com",
+      phone: "+1 (555) 123-4567",
+      location: "San Francisco, CA",
+      linkedin: "john-anderson",
+      photoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=300",
+      careerSummary: "Results-driven Senior Software Engineer with over 8 years of experience in full-stack web development, specializing in React, Node.js, and cloud technologies. Proven track record of leading cross-functional teams to deliver high-quality software solutions that drive business growth and improve user experience.\n\nExpert in designing and implementing scalable architectures, with extensive experience in microservices, DevOps practices, and agile methodologies. Passionate about mentoring junior developers and staying current with emerging technologies to deliver innovative solutions.\n\nStrong background in e-commerce platforms, fintech applications, and SaaS products, with a focus on performance optimization, security best practices, and user-centered design principles.",
+      experiences: [
+        {
+          id: "exp1",
+          title: "Senior Software Engineer",
+          company: "TechCorp Solutions",
+          duration: "2022 - Present",
+          achievements: [
+            "Led a team of 6 developers to rebuild the core e-commerce platform, resulting in 40% performance improvement",
+            "Implemented microservices architecture reducing deployment time by 60% and improving system reliability",
+            "Mentored 4 junior developers and established code review processes improving code quality metrics by 35%"
+          ]
+        },
+        {
+          id: "exp2",
+          title: "Full Stack Developer",
+          company: "InnovateTech Inc.",
+          duration: "2019 - 2022",
+          achievements: [
+            "Developed and launched 3 SaaS products serving over 10,000 active users",
+            "Built responsive web applications using React, Redux, and Node.js with 99.9% uptime",
+            "Integrated payment systems and third-party APIs, increasing revenue by 25%"
+          ]
+        },
+        {
+          id: "exp3",
+          title: "Software Developer",
+          company: "StartupHub Technologies",
+          duration: "2017 - 2019",
+          achievements: [
+            "Contributed to MVP development for fintech startup, helping secure $2M in Series A funding",
+            "Optimized database queries and implemented caching strategies, reducing load times by 50%",
+            "Collaborated with designers and product managers in agile environment"
+          ]
+        }
+      ],
+      skills: {
+        frontend: ["React", "TypeScript", "Next.js", "Vue.js", "Tailwind CSS", "Redux"],
+        backend: ["Node.js", "Express.js", "Python", "PostgreSQL", "MongoDB", "Redis"],
+        devops: ["AWS", "Docker", "Kubernetes", "CI/CD", "Terraform", "Git"],
+        soft: ["Team Leadership", "Project Management", "Mentoring", "Problem Solving", "Communication", "Agile/Scrum"]
+      },
+      education: {
+        degree: "Bachelor of Science in Computer Science",
+        institution: "University of California, Berkeley",
+        duration: "2013 - 2017",
+        description: "Graduated Magna Cum Laude with focus on Software Engineering and Database Systems"
+      },
+      certifications: [
+        {
+          name: "AWS Solutions Architect",
+          year: "2023",
+          icon: "aws"
+        },
+        {
+          name: "Certified Scrum Master",
+          year: "2022",
+          icon: "certificate"
+        }
+      ]
+    };
+    
+    this.cvProfiles.set(sampleProfile.id, sampleProfile);
+  }
+
+  async getCVProfile(id: string): Promise<CVProfile | undefined> {
+    return this.cvProfiles.get(id);
+  }
+
+  async getAllCVProfiles(): Promise<CVProfile[]> {
+    return Array.from(this.cvProfiles.values());
+  }
+
+  async createCVProfile(insertProfile: InsertCVProfile): Promise<CVProfile> {
+    const id = randomUUID();
+    const profile: CVProfile = { ...insertProfile, id };
+    this.cvProfiles.set(id, profile);
+    return profile;
+  }
+
+  async updateCVProfile(id: string, updates: Partial<InsertCVProfile>): Promise<CVProfile | undefined> {
+    const existing = this.cvProfiles.get(id);
+    if (!existing) return undefined;
+    
+    const updated: CVProfile = { ...existing, ...updates };
+    this.cvProfiles.set(id, updated);
+    return updated;
+  }
+
+  async deleteCVProfile(id: string): Promise<boolean> {
+    return this.cvProfiles.delete(id);
+  }
+}
+
+export const storage = new MemStorage();
