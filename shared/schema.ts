@@ -59,7 +59,7 @@ export const cvProfiles = pgTable("cv_profiles", {
   awards: jsonb("awards").notNull().$type<Award[]>(),
   portfolioShowcases: jsonb("portfolio_showcases").notNull().$type<PortfolioShowcase[]>(),
   customSections: jsonb("custom_sections").notNull().default('[]').$type<CustomSection[]>(),
-  sectionVisibility: jsonb("section_visibility").notNull().default('{"contact":true,"summary":true,"experience":true,"skills":true,"education":true,"awards":true,"portfolio":true}').$type<SectionVisibility>(),
+  sectionVisibility: jsonb("section_visibility").notNull().default('{"contact":true,"summary":true,"experience":true,"skills":true,"education":true,"awards":true,"portfolio":true,"certifications":false,"publications":false,"conferences":false,"training":false,"professionalDevelopment":false,"research":false,"patents":false,"academicProjects":false,"honors":false,"volunteer":false,"languages":false,"interests":false,"communityService":false,"leadership":false,"affiliations":false,"references":false,"testimonials":false,"militaryService":false,"internships":false,"technicalProjects":false,"careerHighlights":false,"coreCompetencies":false,"industryKnowledge":false}').$type<SectionVisibility>(),
 });
 
 export const experienceSchema = z.object({
@@ -131,13 +131,47 @@ export const customSectionSchema = z.object({
 
 // Section visibility configuration
 export const sectionVisibilitySchema = z.object({
+  // Core sections - commonly used
   contact: z.boolean().default(true),
   summary: z.boolean().default(true),
   experience: z.boolean().default(true),
   skills: z.boolean().default(true),
   education: z.boolean().default(true),
+  
+  // Professional Development
   awards: z.boolean().default(true),
   portfolio: z.boolean().default(true),
+  certifications: z.boolean().default(false),
+  publications: z.boolean().default(false),
+  conferences: z.boolean().default(false),
+  training: z.boolean().default(false),
+  professionalDevelopment: z.boolean().default(false),
+  
+  // Academic & Research
+  research: z.boolean().default(false),
+  patents: z.boolean().default(false),
+  academicProjects: z.boolean().default(false),
+  honors: z.boolean().default(false),
+  
+  // Personal & Community
+  volunteer: z.boolean().default(false),
+  languages: z.boolean().default(false),
+  interests: z.boolean().default(false),
+  communityService: z.boolean().default(false),
+  leadership: z.boolean().default(false),
+  
+  // Professional Network
+  affiliations: z.boolean().default(false),
+  references: z.boolean().default(false),
+  testimonials: z.boolean().default(false),
+  
+  // Additional Information
+  militaryService: z.boolean().default(false),
+  internships: z.boolean().default(false),
+  technicalProjects: z.boolean().default(false),
+  careerHighlights: z.boolean().default(false),
+  coreCompetencies: z.boolean().default(false),
+  industryKnowledge: z.boolean().default(false),
 });
 
 export const insertCVProfileSchema = createInsertSchema(cvProfiles, {
