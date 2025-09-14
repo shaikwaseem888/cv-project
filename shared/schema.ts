@@ -60,6 +60,30 @@ export const cvProfiles = pgTable("cv_profiles", {
   portfolioShowcases: jsonb("portfolio_showcases").notNull().$type<PortfolioShowcase[]>(),
   customSections: jsonb("custom_sections").notNull().default('[]').$type<CustomSection[]>(),
   sectionVisibility: jsonb("section_visibility").notNull().default('{"contact":true,"summary":true,"experience":true,"skills":true,"education":true,"awards":true,"portfolio":true,"certifications":false,"publications":false,"conferences":false,"training":false,"professionalDevelopment":false,"research":false,"patents":false,"academicProjects":false,"honors":false,"volunteer":false,"languages":false,"interests":false,"communityService":false,"leadership":false,"affiliations":false,"references":false,"testimonials":false,"militaryService":false,"internships":false,"technicalProjects":false,"careerHighlights":false,"coreCompetencies":false,"industryKnowledge":false}').$type<SectionVisibility>(),
+  
+  // New section content fields
+  references: jsonb("references").notNull().default('[]').$type<Reference[]>(),
+  publications: jsonb("publications").notNull().default('[]').$type<Publication[]>(),
+  languages: jsonb("languages").notNull().default('[]').$type<Language[]>(),
+  volunteerExperience: jsonb("volunteer_experience").notNull().default('[]').$type<VolunteerExperience[]>(),
+  conferences: jsonb("conferences").notNull().default('[]').$type<Conference[]>(),
+  training: jsonb("training").notNull().default('[]').$type<Training[]>(),
+  researchExperience: jsonb("research_experience").notNull().default('[]').$type<ResearchExperience[]>(),
+  patents: jsonb("patents").notNull().default('[]').$type<Patent[]>(),
+  academicProjects: jsonb("academic_projects").notNull().default('[]').$type<AcademicProject[]>(),
+  honors: jsonb("honors").notNull().default('[]').$type<Honor[]>(),
+  interests: jsonb("interests").notNull().default('[]').$type<Interest[]>(),
+  communityService: jsonb("community_service").notNull().default('[]').$type<CommunityService[]>(),
+  leadershipExperience: jsonb("leadership_experience").notNull().default('[]').$type<LeadershipExperience[]>(),
+  professionalAffiliations: jsonb("professional_affiliations").notNull().default('[]').$type<ProfessionalAffiliation[]>(),
+  testimonials: jsonb("testimonials").notNull().default('[]').$type<Testimonial[]>(),
+  militaryService: jsonb("military_service").notNull().default('[]').$type<MilitaryService[]>(),
+  internships: jsonb("internships").notNull().default('[]').$type<Internship[]>(),
+  technicalProjects: jsonb("technical_projects").notNull().default('[]').$type<TechnicalProject[]>(),
+  careerHighlights: jsonb("career_highlights").notNull().default('[]').$type<CareerHighlight[]>(),
+  coreCompetencies: jsonb("core_competencies").notNull().default('[]').$type<CoreCompetency[]>(),
+  industryKnowledge: jsonb("industry_knowledge").notNull().default('[]').$type<IndustryKnowledge[]>(),
+  professionalDevelopment: jsonb("professional_development").notNull().default('[]').$type<ProfessionalDevelopment[]>(),
 });
 
 export const experienceSchema = z.object({
@@ -129,6 +153,219 @@ export const customSectionSchema = z.object({
   content: z.array(customSectionContentSchema),
 });
 
+// New section schemas for all CV sections
+export const referenceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  title: z.string(),
+  company: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  relationship: z.string(),
+});
+
+export const publicationSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  authors: z.string(),
+  journal: z.string(),
+  year: z.string(),
+  doi: z.string().optional(),
+  url: z.string().optional(),
+  description: z.string(),
+});
+
+export const languageSchema = z.object({
+  id: z.string(),
+  language: z.string(),
+  proficiency: z.enum(["Beginner", "Intermediate", "Advanced", "Fluent", "Native"]),
+  certifications: z.string().optional(),
+});
+
+export const volunteerExperienceSchema = z.object({
+  id: z.string(),
+  organization: z.string(),
+  role: z.string(),
+  duration: z.string(),
+  description: z.string(),
+  skills: z.array(z.string()),
+});
+
+export const conferenceSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  eventName: z.string(),
+  location: z.string(),
+  date: z.string(),
+  type: z.enum(["Speaker", "Presenter", "Attendee", "Organizer"]),
+  description: z.string(),
+});
+
+export const trainingSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  provider: z.string(),
+  duration: z.string(),
+  year: z.string(),
+  skills: z.array(z.string()),
+  certificateUrl: z.string().optional(),
+});
+
+export const researchExperienceSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  institution: z.string(),
+  supervisor: z.string(),
+  duration: z.string(),
+  description: z.string(),
+  publications: z.array(z.string()),
+});
+
+export const patentSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  patentNumber: z.string(),
+  inventors: z.string(),
+  assignee: z.string(),
+  filingDate: z.string(),
+  status: z.enum(["Filed", "Pending", "Granted", "Expired"]),
+  description: z.string(),
+});
+
+export const academicProjectSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  course: z.string(),
+  institution: z.string(),
+  duration: z.string(),
+  technologies: z.array(z.string()),
+  description: z.string(),
+  repositoryUrl: z.string().optional(),
+});
+
+export const honorSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  institution: z.string(),
+  year: z.string(),
+  description: z.string(),
+  type: z.enum(["Academic", "Professional", "Community", "Athletic", "Other"]),
+});
+
+export const interestSchema = z.object({
+  id: z.string(),
+  category: z.string(),
+  interests: z.array(z.string()),
+  description: z.string().optional(),
+});
+
+export const communityServiceSchema = z.object({
+  id: z.string(),
+  organization: z.string(),
+  role: z.string(),
+  duration: z.string(),
+  description: z.string(),
+  impact: z.string(),
+});
+
+export const leadershipExperienceSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  organization: z.string(),
+  duration: z.string(),
+  teamSize: z.string(),
+  achievements: z.array(z.string()),
+  description: z.string(),
+});
+
+export const professionalAffiliationSchema = z.object({
+  id: z.string(),
+  organization: z.string(),
+  role: z.string(),
+  membershipType: z.string(),
+  startYear: z.string(),
+  endYear: z.string().optional(),
+  benefits: z.string(),
+});
+
+export const testimonialSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  title: z.string(),
+  company: z.string(),
+  relationship: z.string(),
+  testimonial: z.string(),
+  date: z.string(),
+});
+
+export const militaryServiceSchema = z.object({
+  id: z.string(),
+  branch: z.string(),
+  rank: z.string(),
+  startYear: z.string(),
+  endYear: z.string(),
+  honors: z.array(z.string()),
+  relevantSkills: z.array(z.string()),
+  description: z.string(),
+});
+
+export const internshipSchema = z.object({
+  id: z.string(),
+  company: z.string(),
+  title: z.string(),
+  duration: z.string(),
+  supervisor: z.string(),
+  description: z.string(),
+  skills: z.array(z.string()),
+  outcomes: z.string(),
+});
+
+export const technicalProjectSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  technologies: z.array(z.string()),
+  duration: z.string(),
+  role: z.string(),
+  outcomes: z.string(),
+  repositoryUrl: z.string().optional(),
+  liveUrl: z.string().optional(),
+});
+
+export const careerHighlightSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  organization: z.string(),
+  year: z.string(),
+  description: z.string(),
+  impact: z.string(),
+});
+
+export const coreCompetencySchema = z.object({
+  id: z.string(),
+  category: z.string(),
+  competencies: z.array(z.string()),
+  description: z.string(),
+});
+
+export const industryKnowledgeSchema = z.object({
+  id: z.string(),
+  industry: z.string(),
+  experience: z.string(),
+  specializations: z.array(z.string()),
+  insights: z.string(),
+});
+
+export const professionalDevelopmentSchema = z.object({
+  id: z.string(),
+  activity: z.string(),
+  provider: z.string(),
+  year: z.string(),
+  duration: z.string(),
+  skills: z.array(z.string()),
+  certificate: z.string().optional(),
+});
+
 // Section visibility configuration
 export const sectionVisibilitySchema = z.object({
   // Core sections - commonly used
@@ -183,6 +420,28 @@ export const insertCVProfileSchema = createInsertSchema(cvProfiles, {
   portfolioShowcases: z.array(portfolioShowcaseSchema),
   customSections: z.array(customSectionSchema),
   sectionVisibility: sectionVisibilitySchema,
+  references: z.array(referenceSchema),
+  publications: z.array(publicationSchema),
+  languages: z.array(languageSchema),
+  volunteerExperience: z.array(volunteerExperienceSchema),
+  conferences: z.array(conferenceSchema),
+  training: z.array(trainingSchema),
+  researchExperience: z.array(researchExperienceSchema),
+  patents: z.array(patentSchema),
+  academicProjects: z.array(academicProjectSchema),
+  honors: z.array(honorSchema),
+  interests: z.array(interestSchema),
+  communityService: z.array(communityServiceSchema),
+  leadershipExperience: z.array(leadershipExperienceSchema),
+  professionalAffiliations: z.array(professionalAffiliationSchema),
+  testimonials: z.array(testimonialSchema),
+  militaryService: z.array(militaryServiceSchema),
+  internships: z.array(internshipSchema),
+  technicalProjects: z.array(technicalProjectSchema),
+  careerHighlights: z.array(careerHighlightSchema),
+  coreCompetencies: z.array(coreCompetencySchema),
+  industryKnowledge: z.array(industryKnowledgeSchema),
+  professionalDevelopment: z.array(professionalDevelopmentSchema),
 }).omit({
   id: true,
 });
@@ -195,6 +454,31 @@ export type Award = z.infer<typeof awardSchema>;
 export type PortfolioShowcase = z.infer<typeof portfolioShowcaseSchema>;
 export type CustomSectionContent = z.infer<typeof customSectionContentSchema>;
 export type CustomSection = z.infer<typeof customSectionSchema>;
+
+// New section types
+export type Reference = z.infer<typeof referenceSchema>;
+export type Publication = z.infer<typeof publicationSchema>;
+export type Language = z.infer<typeof languageSchema>;
+export type VolunteerExperience = z.infer<typeof volunteerExperienceSchema>;
+export type Conference = z.infer<typeof conferenceSchema>;
+export type Training = z.infer<typeof trainingSchema>;
+export type ResearchExperience = z.infer<typeof researchExperienceSchema>;
+export type Patent = z.infer<typeof patentSchema>;
+export type AcademicProject = z.infer<typeof academicProjectSchema>;
+export type Honor = z.infer<typeof honorSchema>;
+export type Interest = z.infer<typeof interestSchema>;
+export type CommunityService = z.infer<typeof communityServiceSchema>;
+export type LeadershipExperience = z.infer<typeof leadershipExperienceSchema>;
+export type ProfessionalAffiliation = z.infer<typeof professionalAffiliationSchema>;
+export type Testimonial = z.infer<typeof testimonialSchema>;
+export type MilitaryService = z.infer<typeof militaryServiceSchema>;
+export type Internship = z.infer<typeof internshipSchema>;
+export type TechnicalProject = z.infer<typeof technicalProjectSchema>;
+export type CareerHighlight = z.infer<typeof careerHighlightSchema>;
+export type CoreCompetency = z.infer<typeof coreCompetencySchema>;
+export type IndustryKnowledge = z.infer<typeof industryKnowledgeSchema>;
+export type ProfessionalDevelopment = z.infer<typeof professionalDevelopmentSchema>;
+
 export type InsertCVProfile = z.infer<typeof insertCVProfileSchema>;
 export type CVProfile = typeof cvProfiles.$inferSelect;
 // Theme definitions
