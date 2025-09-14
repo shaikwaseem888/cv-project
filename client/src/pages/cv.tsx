@@ -139,9 +139,46 @@ export default function CVPage() {
           <section id="publications">
             <div className="border border-border rounded-lg p-6">
               <h2 className="text-2xl font-bold text-primary mb-4">Publications</h2>
-              <p className="text-muted-foreground">
-                Books, articles, papers, and written works will be displayed here.
-              </p>
+              {profile.publications && profile.publications.length > 0 ? (
+                <div className="space-y-4">
+                  {profile.publications.map((publication, index) => (
+                    <div key={publication.id} className="border-l-4 border-primary/20 pl-4">
+                      <h3 className="font-semibold text-foreground">{publication.title}</h3>
+                      <p className="text-primary">{publication.authors}</p>
+                      <p className="text-muted-foreground text-sm">
+                        {publication.journal} ({publication.year})
+                      </p>
+                      <p className="text-sm mt-2">{publication.description}</p>
+                      {(publication.doi || publication.url) && (
+                        <div className="flex gap-2 mt-2">
+                          {publication.doi && (
+                            <a 
+                              href={`https://doi.org/${publication.doi}`} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="text-primary hover:text-primary/80 text-sm underline"
+                            >
+                              DOI: {publication.doi}
+                            </a>
+                          )}
+                          {publication.url && (
+                            <a 
+                              href={publication.url} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="text-primary hover:text-primary/80 text-sm underline"
+                            >
+                              View Publication
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground">No publications added yet.</p>
+              )}
             </div>
           </section>
         )}
@@ -240,9 +277,23 @@ export default function CVPage() {
           <section id="languages">
             <div className="border border-border rounded-lg p-6">
               <h2 className="text-2xl font-bold text-primary mb-4">Languages</h2>
-              <p className="text-muted-foreground">
-                Language proficiency and communication skills will be displayed here.
-              </p>
+              {profile.languages && profile.languages.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {profile.languages.map((language, index) => (
+                    <div key={language.id} className="border rounded-lg p-4">
+                      <h3 className="font-semibold text-foreground">{language.language}</h3>
+                      <p className="text-primary">{language.proficiency}</p>
+                      {language.certifications && (
+                        <p className="text-muted-foreground text-sm mt-1">
+                          Certifications: {language.certifications}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground">No languages added yet.</p>
+              )}
             </div>
           </section>
         )}
@@ -296,9 +347,24 @@ export default function CVPage() {
           <section id="references">
             <div className="border border-border rounded-lg p-6">
               <h2 className="text-2xl font-bold text-primary mb-4">References</h2>
-              <p className="text-muted-foreground">
-                Professional references and contact information will be displayed here.
-              </p>
+              {profile.references && profile.references.length > 0 ? (
+                <div className="space-y-4">
+                  {profile.references.map((reference, index) => (
+                    <div key={reference.id} className="border-l-4 border-primary/20 pl-4">
+                      <h3 className="font-semibold text-foreground">{reference.name}</h3>
+                      <p className="text-primary">{reference.title}</p>
+                      <p className="text-muted-foreground text-sm">{reference.company}</p>
+                      <div className="mt-2 space-y-1">
+                        <p className="text-sm">Email: {reference.email}</p>
+                        <p className="text-sm">Phone: {reference.phone}</p>
+                        <p className="text-sm">Relationship: {reference.relationship}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground">No references added yet.</p>
+              )}
             </div>
           </section>
         )}

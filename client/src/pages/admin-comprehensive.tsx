@@ -16,7 +16,13 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { VideoUploader } from "@/components/VideoUploader";
 import { SectionManager } from "@/components/section-manager";
 import { SectionVisibilityManager } from "@/components/section-visibility-manager";
-import type { CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase, Skills, CustomSection, SectionVisibility } from "@shared/schema";
+import type { 
+  CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase, Skills, CustomSection, SectionVisibility,
+  Reference, Publication, Language, VolunteerExperience, Conference, Training, ResearchExperience, 
+  Patent, AcademicProject, Honor, Interest, CommunityService, LeadershipExperience, 
+  ProfessionalAffiliation, Testimonial, MilitaryService, Internship, TechnicalProject,
+  CareerHighlight, CoreCompetency, IndustryKnowledge, ProfessionalDevelopment 
+} from "@shared/schema";
 
 export default function AdminPage() {
   const { toast } = useToast();
@@ -28,6 +34,30 @@ export default function AdminPage() {
   const [awards, setAwards] = useState<Award[]>([]);
   const [portfolios, setPortfolios] = useState<PortfolioShowcase[]>([]);
   const [customSections, setCustomSections] = useState<CustomSection[]>([]);
+  
+  // New section state variables
+  const [references, setReferences] = useState<Reference[]>([]);
+  const [publications, setPublications] = useState<Publication[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [volunteerExperience, setVolunteerExperience] = useState<VolunteerExperience[]>([]);
+  const [conferences, setConferences] = useState<Conference[]>([]);
+  const [training, setTraining] = useState<Training[]>([]);
+  const [researchExperience, setResearchExperience] = useState<ResearchExperience[]>([]);
+  const [patents, setPatents] = useState<Patent[]>([]);
+  const [academicProjects, setAcademicProjects] = useState<AcademicProject[]>([]);
+  const [honors, setHonors] = useState<Honor[]>([]);
+  const [interests, setInterests] = useState<Interest[]>([]);
+  const [communityService, setCommunityService] = useState<CommunityService[]>([]);
+  const [leadershipExperience, setLeadershipExperience] = useState<LeadershipExperience[]>([]);
+  const [professionalAffiliations, setProfessionalAffiliations] = useState<ProfessionalAffiliation[]>([]);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [militaryService, setMilitaryService] = useState<MilitaryService[]>([]);
+  const [internships, setInternships] = useState<Internship[]>([]);
+  const [technicalProjects, setTechnicalProjects] = useState<TechnicalProject[]>([]);
+  const [careerHighlights, setCareerHighlights] = useState<CareerHighlight[]>([]);
+  const [coreCompetencies, setCoreCompetencies] = useState<CoreCompetency[]>([]);
+  const [industryKnowledge, setIndustryKnowledge] = useState<IndustryKnowledge[]>([]);
+  const [professionalDevelopment, setProfessionalDevelopment] = useState<ProfessionalDevelopment[]>([]);
   const [sectionVisibility, setSectionVisibility] = useState<SectionVisibility>({
     contact: true,
     summary: true,
@@ -112,6 +142,31 @@ export default function AdminPage() {
       setAwards([...profile.awards]);
       setPortfolios([...profile.portfolioShowcases]);
       setCustomSections([...profile.customSections || []]);
+      
+      // Initialize new section state variables
+      setReferences([...profile.references || []]);
+      setPublications([...profile.publications || []]);
+      setLanguages([...profile.languages || []]);
+      setVolunteerExperience([...profile.volunteerExperience || []]);
+      setConferences([...profile.conferences || []]);
+      setTraining([...profile.training || []]);
+      setResearchExperience([...profile.researchExperience || []]);
+      setPatents([...profile.patents || []]);
+      setAcademicProjects([...profile.academicProjects || []]);
+      setHonors([...profile.honors || []]);
+      setInterests([...profile.interests || []]);
+      setCommunityService([...profile.communityService || []]);
+      setLeadershipExperience([...profile.leadershipExperience || []]);
+      setProfessionalAffiliations([...profile.professionalAffiliations || []]);
+      setTestimonials([...profile.testimonials || []]);
+      setMilitaryService([...profile.militaryService || []]);
+      setInternships([...profile.internships || []]);
+      setTechnicalProjects([...profile.technicalProjects || []]);
+      setCareerHighlights([...profile.careerHighlights || []]);
+      setCoreCompetencies([...profile.coreCompetencies || []]);
+      setIndustryKnowledge([...profile.industryKnowledge || []]);
+      setProfessionalDevelopment([...profile.professionalDevelopment || []]);
+      
       setSectionVisibility(profile.sectionVisibility || {
         contact: true,
         summary: true,
@@ -125,6 +180,33 @@ export default function AdminPage() {
   }, [profile, isEditing]);
 
   const handleSave = () => {
+    // Auto-enable section visibility when content is added
+    const updatedSectionVisibility = { ...sectionVisibility };
+    
+    // Enable visibility for sections that have content
+    if (references.length > 0) updatedSectionVisibility.references = true;
+    if (publications.length > 0) updatedSectionVisibility.publications = true;
+    if (languages.length > 0) updatedSectionVisibility.languages = true;
+    if (volunteerExperience.length > 0) updatedSectionVisibility.volunteer = true;
+    if (conferences.length > 0) updatedSectionVisibility.conferences = true;
+    if (training.length > 0) updatedSectionVisibility.training = true;
+    if (researchExperience.length > 0) updatedSectionVisibility.research = true;
+    if (patents.length > 0) updatedSectionVisibility.patents = true;
+    if (academicProjects.length > 0) updatedSectionVisibility.academicProjects = true;
+    if (honors.length > 0) updatedSectionVisibility.honors = true;
+    if (interests.length > 0) updatedSectionVisibility.interests = true;
+    if (communityService.length > 0) updatedSectionVisibility.communityService = true;
+    if (leadershipExperience.length > 0) updatedSectionVisibility.leadership = true;
+    if (professionalAffiliations.length > 0) updatedSectionVisibility.affiliations = true;
+    if (testimonials.length > 0) updatedSectionVisibility.testimonials = true;
+    if (militaryService.length > 0) updatedSectionVisibility.militaryService = true;
+    if (internships.length > 0) updatedSectionVisibility.internships = true;
+    if (technicalProjects.length > 0) updatedSectionVisibility.technicalProjects = true;
+    if (careerHighlights.length > 0) updatedSectionVisibility.careerHighlights = true;
+    if (coreCompetencies.length > 0) updatedSectionVisibility.coreCompetencies = true;
+    if (industryKnowledge.length > 0) updatedSectionVisibility.industryKnowledge = true;
+    if (professionalDevelopment.length > 0) updatedSectionVisibility.professionalDevelopment = true;
+
     const completeUpdate = {
       ...formData,
       experiences,
@@ -132,7 +214,30 @@ export default function AdminPage() {
       awards,
       portfolioShowcases: portfolios,
       customSections,
-      sectionVisibility,
+      sectionVisibility: updatedSectionVisibility,
+      // Include all new section data
+      references,
+      publications,
+      languages,
+      volunteerExperience,
+      conferences,
+      training,
+      researchExperience,
+      patents,
+      academicProjects,
+      honors,
+      interests,
+      communityService,
+      leadershipExperience,
+      professionalAffiliations,
+      testimonials,
+      militaryService,
+      internships,
+      technicalProjects,
+      careerHighlights,
+      coreCompetencies,
+      industryKnowledge,
+      professionalDevelopment,
     };
     updateMutation.mutate(completeUpdate);
   };
@@ -206,6 +311,74 @@ export default function AdminPage() {
     setPortfolios(portfolios.filter((_, i) => i !== index));
   };
 
+  // References CRUD functions
+  const addReference = () => {
+    const newReference: Reference = {
+      id: `reference-${Date.now()}`,
+      name: "",
+      title: "",
+      company: "",
+      email: "",
+      phone: "",
+      relationship: ""
+    };
+    setReferences([...references, newReference]);
+  };
+
+  const updateReference = (index: number, field: keyof Reference, value: string) => {
+    const updated = [...references];
+    updated[index] = { ...updated[index], [field]: value };
+    setReferences(updated);
+  };
+
+  const removeReference = (index: number) => {
+    setReferences(references.filter((_, i) => i !== index));
+  };
+
+  // Publications CRUD functions
+  const addPublication = () => {
+    const newPublication: Publication = {
+      id: `publication-${Date.now()}`,
+      title: "",
+      authors: "",
+      journal: "",
+      year: "",
+      description: ""
+    };
+    setPublications([...publications, newPublication]);
+  };
+
+  const updatePublication = (index: number, field: keyof Publication, value: string) => {
+    const updated = [...publications];
+    updated[index] = { ...updated[index], [field]: value };
+    setPublications(updated);
+  };
+
+  const removePublication = (index: number) => {
+    setPublications(publications.filter((_, i) => i !== index));
+  };
+
+  // Languages CRUD functions
+  const addLanguage = () => {
+    const newLanguage: Language = {
+      id: `language-${Date.now()}`,
+      language: "",
+      proficiency: "Intermediate",
+      certifications: ""
+    };
+    setLanguages([...languages, newLanguage]);
+  };
+
+  const updateLanguage = (index: number, field: keyof Language, value: any) => {
+    const updated = [...languages];
+    updated[index] = { ...updated[index], [field]: value };
+    setLanguages(updated);
+  };
+
+  const removeLanguage = (index: number) => {
+    setLanguages(languages.filter((_, i) => i !== index));
+  };
+
   if (authLoading || isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -262,12 +435,15 @@ export default function AdminPage() {
         </div>
 
         <Tabs defaultValue="personal" className="w-full">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-10">
             <TabsTrigger value="personal">Personal</TabsTrigger>
             <TabsTrigger value="experience">Experience</TabsTrigger>
             <TabsTrigger value="skills">Skills</TabsTrigger>
             <TabsTrigger value="awards">Awards</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
+            <TabsTrigger value="references">References</TabsTrigger>
+            <TabsTrigger value="languages">Languages</TabsTrigger>
+            <TabsTrigger value="publications">Publications</TabsTrigger>
             <TabsTrigger value="custom">Custom</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
@@ -931,6 +1107,369 @@ export default function AdminPage() {
                     )}
                   </div>
                 ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="references" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>References</CardTitle>
+                    <CardDescription>Manage your professional references</CardDescription>
+                  </div>
+                  <Button 
+                    onClick={() => {
+                      if (!isEditing) setIsEditing(true);
+                      addReference();
+                    }} 
+                    size="sm" 
+                    data-testid="button-add-reference"
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Reference
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {references.map((reference, index) => (
+                  <div key={reference.id} className="border rounded-lg p-4 space-y-4">
+                    {isEditing ? (
+                      <>
+                        <div className="flex justify-between items-start">
+                          <div className="grid grid-cols-2 gap-4 flex-1">
+                            <div>
+                              <Label>Name</Label>
+                              <Input
+                                value={reference.name}
+                                onChange={(e) => updateReference(index, 'name', e.target.value)}
+                                data-testid={`input-reference-name-${index}`}
+                              />
+                            </div>
+                            <div>
+                              <Label>Title</Label>
+                              <Input
+                                value={reference.title}
+                                onChange={(e) => updateReference(index, 'title', e.target.value)}
+                                data-testid={`input-reference-title-${index}`}
+                              />
+                            </div>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removeReference(index)}
+                            className="ml-4"
+                            data-testid={`button-remove-reference-${index}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Company</Label>
+                            <Input
+                              value={reference.company}
+                              onChange={(e) => updateReference(index, 'company', e.target.value)}
+                              data-testid={`input-reference-company-${index}`}
+                            />
+                          </div>
+                          <div>
+                            <Label>Email</Label>
+                            <Input
+                              value={reference.email}
+                              onChange={(e) => updateReference(index, 'email', e.target.value)}
+                              data-testid={`input-reference-email-${index}`}
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Phone</Label>
+                            <Input
+                              value={reference.phone}
+                              onChange={(e) => updateReference(index, 'phone', e.target.value)}
+                              data-testid={`input-reference-phone-${index}`}
+                            />
+                          </div>
+                          <div>
+                            <Label>Relationship</Label>
+                            <Input
+                              value={reference.relationship}
+                              onChange={(e) => updateReference(index, 'relationship', e.target.value)}
+                              placeholder="e.g., Former Manager, Colleague"
+                              data-testid={`input-reference-relationship-${index}`}
+                            />
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <h4 className="font-semibold" data-testid={`text-reference-name-${index}`}>{reference.name}</h4>
+                          <p className="text-primary" data-testid={`text-reference-title-${index}`}>{reference.title}</p>
+                          <p className="text-muted-foreground text-sm" data-testid={`text-reference-company-${index}`}>{reference.company}</p>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-sm" data-testid={`text-reference-email-${index}`}>Email: {reference.email}</p>
+                          <p className="text-sm" data-testid={`text-reference-phone-${index}`}>Phone: {reference.phone}</p>
+                          <p className="text-sm" data-testid={`text-reference-relationship-${index}`}>Relationship: {reference.relationship}</p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))}
+                {references.length === 0 && (
+                  <p className="text-muted-foreground text-center py-8" data-testid="text-no-references">
+                    No references added yet. {isEditing ? "Click 'Add Reference' to get started." : ""}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="languages" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>Languages</CardTitle>
+                    <CardDescription>Manage your language skills and proficiency levels</CardDescription>
+                  </div>
+                  <Button 
+                    onClick={() => {
+                      if (!isEditing) setIsEditing(true);
+                      addLanguage();
+                    }} 
+                    size="sm" 
+                    data-testid="button-add-language"
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Language
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {languages.map((language, index) => (
+                  <div key={language.id} className="border rounded-lg p-4 space-y-4">
+                    {isEditing ? (
+                      <>
+                        <div className="flex justify-between items-start">
+                          <div className="grid grid-cols-2 gap-4 flex-1">
+                            <div>
+                              <Label>Language</Label>
+                              <Input
+                                value={language.language}
+                                onChange={(e) => updateLanguage(index, 'language', e.target.value)}
+                                placeholder="e.g., Spanish, French"
+                                data-testid={`input-language-name-${index}`}
+                              />
+                            </div>
+                            <div>
+                              <Label>Proficiency Level</Label>
+                              <Select 
+                                value={language.proficiency} 
+                                onValueChange={(value) => updateLanguage(index, 'proficiency', value)}
+                              >
+                                <SelectTrigger data-testid={`select-language-proficiency-${index}`}>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="Beginner">Beginner</SelectItem>
+                                  <SelectItem value="Intermediate">Intermediate</SelectItem>
+                                  <SelectItem value="Advanced">Advanced</SelectItem>
+                                  <SelectItem value="Fluent">Fluent</SelectItem>
+                                  <SelectItem value="Native">Native</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removeLanguage(index)}
+                            className="ml-4"
+                            data-testid={`button-remove-language-${index}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div>
+                          <Label>Certifications (optional)</Label>
+                          <Input
+                            value={language.certifications || ''}
+                            onChange={(e) => updateLanguage(index, 'certifications', e.target.value)}
+                            placeholder="e.g., TOEFL 110, DELF B2"
+                            data-testid={`input-language-certifications-${index}`}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <h4 className="font-semibold" data-testid={`text-language-name-${index}`}>{language.language}</h4>
+                          <p className="text-primary" data-testid={`text-language-proficiency-${index}`}>{language.proficiency}</p>
+                          {language.certifications && (
+                            <p className="text-muted-foreground text-sm" data-testid={`text-language-certifications-${index}`}>
+                              Certifications: {language.certifications}
+                            </p>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))}
+                {languages.length === 0 && (
+                  <p className="text-muted-foreground text-center py-8" data-testid="text-no-languages">
+                    No languages added yet. {isEditing ? "Click 'Add Language' to get started." : ""}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="publications" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>Publications</CardTitle>
+                    <CardDescription>Manage your academic publications and research papers</CardDescription>
+                  </div>
+                  <Button 
+                    onClick={() => {
+                      if (!isEditing) setIsEditing(true);
+                      addPublication();
+                    }} 
+                    size="sm" 
+                    data-testid="button-add-publication"
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Publication
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {publications.map((publication, index) => (
+                  <div key={publication.id} className="border rounded-lg p-4 space-y-4">
+                    {isEditing ? (
+                      <>
+                        <div className="flex justify-between items-start">
+                          <div className="grid grid-cols-2 gap-4 flex-1">
+                            <div>
+                              <Label>Title</Label>
+                              <Input
+                                value={publication.title}
+                                onChange={(e) => updatePublication(index, 'title', e.target.value)}
+                                data-testid={`input-publication-title-${index}`}
+                              />
+                            </div>
+                            <div>
+                              <Label>Authors</Label>
+                              <Input
+                                value={publication.authors}
+                                onChange={(e) => updatePublication(index, 'authors', e.target.value)}
+                                placeholder="e.g., Smith, J., Doe, A."
+                                data-testid={`input-publication-authors-${index}`}
+                              />
+                            </div>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removePublication(index)}
+                            className="ml-4"
+                            data-testid={`button-remove-publication-${index}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Journal/Conference</Label>
+                            <Input
+                              value={publication.journal}
+                              onChange={(e) => updatePublication(index, 'journal', e.target.value)}
+                              data-testid={`input-publication-journal-${index}`}
+                            />
+                          </div>
+                          <div>
+                            <Label>Year</Label>
+                            <Input
+                              value={publication.year}
+                              onChange={(e) => updatePublication(index, 'year', e.target.value)}
+                              data-testid={`input-publication-year-${index}`}
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>DOI (optional)</Label>
+                            <Input
+                              value={publication.doi || ''}
+                              onChange={(e) => updatePublication(index, 'doi', e.target.value)}
+                              placeholder="10.1000/182"
+                              data-testid={`input-publication-doi-${index}`}
+                            />
+                          </div>
+                          <div>
+                            <Label>URL (optional)</Label>
+                            <Input
+                              value={publication.url || ''}
+                              onChange={(e) => updatePublication(index, 'url', e.target.value)}
+                              placeholder="https://..."
+                              data-testid={`input-publication-url-${index}`}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <Label>Description</Label>
+                          <Textarea
+                            value={publication.description}
+                            onChange={(e) => updatePublication(index, 'description', e.target.value)}
+                            rows={2}
+                            data-testid={`input-publication-description-${index}`}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <h4 className="font-semibold" data-testid={`text-publication-title-${index}`}>{publication.title}</h4>
+                          <p className="text-primary" data-testid={`text-publication-authors-${index}`}>{publication.authors}</p>
+                          <p className="text-muted-foreground text-sm" data-testid={`text-publication-journal-${index}`}>
+                            {publication.journal} ({publication.year})
+                          </p>
+                        </div>
+                        <p className="text-sm" data-testid={`text-publication-description-${index}`}>{publication.description}</p>
+                        {(publication.doi || publication.url) && (
+                          <div className="flex gap-2">
+                            {publication.doi && (
+                              <Button variant="outline" size="sm" asChild>
+                                <a href={`https://doi.org/${publication.doi}`} target="_blank" rel="noopener noreferrer">
+                                  View DOI
+                                </a>
+                              </Button>
+                            )}
+                            {publication.url && (
+                              <Button variant="outline" size="sm" asChild>
+                                <a href={publication.url} target="_blank" rel="noopener noreferrer">
+                                  View Publication
+                                </a>
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                ))}
+                {publications.length === 0 && (
+                  <p className="text-muted-foreground text-center py-8" data-testid="text-no-publications">
+                    No publications added yet. {isEditing ? "Click 'Add Publication' to get started." : ""}
+                  </p>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
