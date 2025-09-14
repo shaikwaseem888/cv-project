@@ -59,6 +59,7 @@ export const cvProfiles = pgTable("cv_profiles", {
   awards: jsonb("awards").notNull().$type<Award[]>(),
   portfolioShowcases: jsonb("portfolio_showcases").notNull().$type<PortfolioShowcase[]>(),
   customSections: jsonb("custom_sections").notNull().default('[]').$type<CustomSection[]>(),
+  sectionVisibility: jsonb("section_visibility").notNull().default('{"contact":true,"summary":true,"experience":true,"skills":true,"education":true,"awards":true,"portfolio":true}').$type<SectionVisibility>(),
 });
 
 export const experienceSchema = z.object({
@@ -128,6 +129,17 @@ export const customSectionSchema = z.object({
   content: z.array(customSectionContentSchema),
 });
 
+// Section visibility configuration
+export const sectionVisibilitySchema = z.object({
+  contact: z.boolean().default(true),
+  summary: z.boolean().default(true),
+  experience: z.boolean().default(true),
+  skills: z.boolean().default(true),
+  education: z.boolean().default(true),
+  awards: z.boolean().default(true),
+  portfolio: z.boolean().default(true),
+});
+
 export const insertCVProfileSchema = createInsertSchema(cvProfiles, {
   experiences: z.array(experienceSchema),
   skills: skillsSchema,
@@ -136,6 +148,7 @@ export const insertCVProfileSchema = createInsertSchema(cvProfiles, {
   awards: z.array(awardSchema),
   portfolioShowcases: z.array(portfolioShowcaseSchema),
   customSections: z.array(customSectionSchema),
+  sectionVisibility: sectionVisibilitySchema,
 }).omit({
   id: true,
 });
@@ -187,6 +200,8 @@ export const AVAILABLE_THEMES = {
 } as const;
 
 export type ThemeId = keyof typeof AVAILABLE_THEMES;
+
+export type SectionVisibility = z.infer<typeof sectionVisibilitySchema>;
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
