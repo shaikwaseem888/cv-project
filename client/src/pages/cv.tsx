@@ -68,46 +68,60 @@ export default function CVPage() {
       <CVHeader profile={profile} />
 
       {/* Navigation */}
-      <Navigation className="no-print" />
+      <Navigation className="no-print" sectionVisibility={profile.sectionVisibility} />
 
       <main className="max-w-4xl mx-auto px-6 py-8 space-y-12">
         {/* Contact Information */}
-        <section id="contact">
-          <ContactInfo profile={profile} />
-        </section>
+        {profile.sectionVisibility?.contact !== false && (
+          <section id="contact">
+            <ContactInfo profile={profile} />
+          </section>
+        )}
 
         {/* Career Summary */}
-        <section id="summary">
-          <CareerSummary summary={profile.careerSummary} />
-        </section>
+        {profile.sectionVisibility?.summary !== false && (
+          <section id="summary">
+            <CareerSummary summary={profile.careerSummary} />
+          </section>
+        )}
 
         {/* Work Experience */}
-        <section id="experience">
-          <WorkExperience experiences={profile.experiences} />
-        </section>
+        {profile.sectionVisibility?.experience !== false && (
+          <section id="experience">
+            <WorkExperience experiences={profile.experiences} />
+          </section>
+        )}
 
         {/* Skills */}
-        <section id="skills">
-          <Skills skills={profile.skills} />
-        </section>
+        {profile.sectionVisibility?.skills !== false && (
+          <section id="skills">
+            <Skills skills={profile.skills} />
+          </section>
+        )}
 
         {/* Education */}
-        <section id="education">
-          <Education 
-            education={profile.education} 
-            certifications={profile.certifications} 
-          />
-        </section>
+        {profile.sectionVisibility?.education !== false && (
+          <section id="education">
+            <Education 
+              education={profile.education} 
+              certifications={profile.certifications} 
+            />
+          </section>
+        )}
 
         {/* Awards */}
-        <section id="awards">
-          <Awards awards={profile.awards} />
-        </section>
+        {profile.sectionVisibility?.awards !== false && (
+          <section id="awards">
+            <Awards awards={profile.awards} />
+          </section>
+        )}
 
         {/* Portfolio Showcases */}
-        <section id="portfolio">
-          <PortfolioShowcases showcases={profile.portfolioShowcases} />
-        </section>
+        {profile.sectionVisibility?.portfolio !== false && (
+          <section id="portfolio">
+            <PortfolioShowcases showcases={profile.portfolioShowcases} />
+          </section>
+        )}
 
         {/* Custom Sections */}
         <CustomSectionsDisplay sections={profile.customSections || []} />
@@ -132,6 +146,21 @@ export default function CVPage() {
           <p className="text-muted-foreground">
             © 2024 {profile.fullName}. This CV was built with modern web technologies for optimal viewing and printing.
           </p>
+          <div className="mt-4 pt-4 border-t border-border/50">
+            <p className="text-sm text-muted-foreground/80">
+              Built by{" "}
+              <a 
+                href="https://replit.com/@DeepakSinghRepl" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-primary hover:text-primary/80 transition-colors font-medium"
+                data-testid="developer-attribution"
+              >
+                Deepak Singh
+              </a>
+              {" "}• Professional CV Platform • Modern Web Development
+            </p>
+          </div>
         </div>
       </footer>
     </div>

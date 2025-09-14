@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { Menu, X, User, Briefcase, Code, GraduationCap, Mail, Trophy, MonitorPlay } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { SectionVisibility } from "@shared/schema";
 
 interface NavigationProps {
   className?: string;
+  sectionVisibility?: SectionVisibility;
 }
 
-export function Navigation({ className = "" }: NavigationProps) {
+export function Navigation({ className = "", sectionVisibility }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const navItems = [
+  const allNavItems = [
     { id: "contact", label: "Contact", icon: Mail },
     { id: "summary", label: "Summary", icon: User },
     { id: "experience", label: "Experience", icon: Briefcase },
@@ -18,6 +20,11 @@ export function Navigation({ className = "" }: NavigationProps) {
     { id: "awards", label: "Awards", icon: Trophy },
     { id: "portfolio", label: "Portfolio", icon: MonitorPlay },
   ];
+
+  // Filter navigation items based on section visibility
+  const navItems = allNavItems.filter(item => 
+    sectionVisibility?.[item.id as keyof SectionVisibility] !== false
+  );
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);

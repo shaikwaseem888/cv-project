@@ -15,7 +15,8 @@ import { Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { VideoUploader } from "@/components/VideoUploader";
 import { SectionManager } from "@/components/section-manager";
-import type { CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase, Skills, CustomSection } from "@shared/schema";
+import { SectionVisibilityManager } from "@/components/section-visibility-manager";
+import type { CVProfile, InsertCVProfile, Experience, Award, PortfolioShowcase, Skills, CustomSection, SectionVisibility } from "@shared/schema";
 
 export default function AdminPage() {
   const { toast } = useToast();
@@ -27,6 +28,15 @@ export default function AdminPage() {
   const [awards, setAwards] = useState<Award[]>([]);
   const [portfolios, setPortfolios] = useState<PortfolioShowcase[]>([]);
   const [customSections, setCustomSections] = useState<CustomSection[]>([]);
+  const [sectionVisibility, setSectionVisibility] = useState<SectionVisibility>({
+    contact: true,
+    summary: true,
+    experience: true,
+    skills: true,
+    education: true,
+    awards: true,
+    portfolio: true,
+  });
 
   const { data: profile, isLoading } = useQuery<CVProfile>({
     queryKey: ["/api/my-cv"],
@@ -37,6 +47,13 @@ export default function AdminPage() {
       apiRequest("PATCH", "/api/my-cv", updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/my-cv"] });
+      // Also invalidate public CV views to reflect changes immediately
+      queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          const key = query.queryKey?.[0];
+          return typeof key === 'string' && key.startsWith('/api/cv-profiles');
+        }
+      });
       setIsEditing(false);
       toast({
         title: "Success!",
@@ -95,6 +112,15 @@ export default function AdminPage() {
       setAwards([...profile.awards]);
       setPortfolios([...profile.portfolioShowcases]);
       setCustomSections([...profile.customSections || []]);
+      setSectionVisibility(profile.sectionVisibility || {
+        contact: true,
+        summary: true,
+        experience: true,
+        skills: true,
+        education: true,
+        awards: true,
+        portfolio: true,
+      });
     }
   }, [profile, isEditing]);
 
@@ -106,6 +132,7 @@ export default function AdminPage() {
       awards,
       portfolioShowcases: portfolios,
       customSections,
+      sectionVisibility,
     };
     updateMutation.mutate(completeUpdate);
   };
@@ -235,13 +262,14 @@ export default function AdminPage() {
         </div>
 
         <Tabs defaultValue="personal" className="w-full">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="personal">Personal</TabsTrigger>
             <TabsTrigger value="experience">Experience</TabsTrigger>
             <TabsTrigger value="skills">Skills</TabsTrigger>
             <TabsTrigger value="awards">Awards</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
-            <TabsTrigger value="custom">Sections</TabsTrigger>
+            <TabsTrigger value="custom">Custom</TabsTrigger>
+            <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
 
           <TabsContent value="personal" className="space-y-6">
@@ -911,6 +939,14 @@ export default function AdminPage() {
             <SectionManager 
               sections={customSections}
               onSectionsChange={setCustomSections}
+              isEditing={isEditing}
+            />
+          </TabsContent>
+
+          <TabsContent value="settings" className="space-y-6">
+            <SectionVisibilityManager 
+              sectionVisibility={sectionVisibility}
+              onSectionVisibilityChange={setSectionVisibility}
               isEditing={isEditing}
             />
           </TabsContent>
