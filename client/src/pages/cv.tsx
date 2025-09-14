@@ -123,6 +123,264 @@ export default function CVPage() {
           </section>
         )}
 
+        {/* Professional Development Sections */}
+        {profile.sectionVisibility?.certifications !== false && (
+          <section id="certifications">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Certifications & Licenses</h2>
+              <p className="text-muted-foreground">
+                Professional certifications and industry licenses will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.publications !== false && (
+          <section id="publications">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Publications</h2>
+              <p className="text-muted-foreground">
+                Books, articles, papers, and written works will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.conferences !== false && (
+          <section id="conferences">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Conferences & Speaking</h2>
+              <p className="text-muted-foreground">
+                Speaking engagements and conference presentations will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.training !== false && (
+          <section id="training">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Training & Workshops</h2>
+              <p className="text-muted-foreground">
+                Professional training sessions and workshops attended will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.professionalDevelopment !== false && (
+          <section id="professionalDevelopment">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Professional Development</h2>
+              <p className="text-muted-foreground">
+                Continuous learning and skill enhancement activities will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Academic & Research Sections */}
+        {profile.sectionVisibility?.research !== false && (
+          <section id="research">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Research Experience</h2>
+              <p className="text-muted-foreground">
+                Academic and professional research projects will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.patents !== false && (
+          <section id="patents">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Patents</h2>
+              <p className="text-muted-foreground">
+                Intellectual property and patent applications will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.academicProjects !== false && (
+          <section id="academicProjects">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Academic Projects</h2>
+              <p className="text-muted-foreground">
+                University projects and academic work will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.honors !== false && (
+          <section id="honors">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Honors & Distinctions</h2>
+              <p className="text-muted-foreground">
+                Academic honors and special recognitions will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Personal & Community Sections */}
+        {profile.sectionVisibility?.volunteer !== false && (
+          <section id="volunteer">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Volunteer Experience</h2>
+              <p className="text-muted-foreground">
+                Community service and volunteer work will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.languages !== false && (
+          <section id="languages">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Languages</h2>
+              <p className="text-muted-foreground">
+                Language proficiency and communication skills will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.interests !== false && (
+          <section id="interests">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Interests & Hobbies</h2>
+              <p className="text-muted-foreground">
+                Personal interests and recreational activities will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.communityService !== false && (
+          <section id="communityService">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Community Service</h2>
+              <p className="text-muted-foreground">
+                Community involvement and social contributions will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.leadership !== false && (
+          <section id="leadership">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Leadership Experience</h2>
+              <p className="text-muted-foreground">
+                Leadership roles and team management experience will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Professional Network Sections */}
+        {profile.sectionVisibility?.affiliations !== false && (
+          <section id="affiliations">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Professional Affiliations</h2>
+              <p className="text-muted-foreground">
+                Professional organizations and memberships will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.references !== false && (
+          <section id="references">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">References</h2>
+              <p className="text-muted-foreground">
+                Professional references and contact information will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.testimonials !== false && (
+          <section id="testimonials">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Testimonials</h2>
+              <p className="text-muted-foreground">
+                Professional recommendations and endorsements will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Additional Information Sections */}
+        {profile.sectionVisibility?.militaryService !== false && (
+          <section id="militaryService">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Military Service</h2>
+              <p className="text-muted-foreground">
+                Military experience and service record will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.internships !== false && (
+          <section id="internships">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Internships</h2>
+              <p className="text-muted-foreground">
+                Internship experiences and training programs will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.technicalProjects !== false && (
+          <section id="technicalProjects">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Technical Projects</h2>
+              <p className="text-muted-foreground">
+                Software projects and technical implementations will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.careerHighlights !== false && (
+          <section id="careerHighlights">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Career Highlights</h2>
+              <p className="text-muted-foreground">
+                Key career milestones and achievements will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.coreCompetencies !== false && (
+          <section id="coreCompetencies">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Core Competencies</h2>
+              <p className="text-muted-foreground">
+                Key skills and areas of expertise will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {profile.sectionVisibility?.industryKnowledge !== false && (
+          <section id="industryKnowledge">
+            <div className="border border-border rounded-lg p-6">
+              <h2 className="text-2xl font-bold text-primary mb-4">Industry Knowledge</h2>
+              <p className="text-muted-foreground">
+                Specialized industry experience and insights will be displayed here.
+              </p>
+            </div>
+          </section>
+        )}
+
         {/* Custom Sections */}
         <CustomSectionsDisplay sections={profile.customSections || []} />
 

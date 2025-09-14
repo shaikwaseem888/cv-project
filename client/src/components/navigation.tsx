@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Menu, X, User, Briefcase, Code, GraduationCap, Mail, Trophy, MonitorPlay } from "lucide-react";
+import { 
+  Menu, X, User, Briefcase, Code, GraduationCap, Mail, Trophy, MonitorPlay,
+  FileCheck, BookOpen, Presentation, BookOpenCheck, Wrench,
+  FlaskConical, Award, FileText, University, 
+  Heart, Languages, Coffee, Users, Crown,
+  Building2, MessageSquare, Star,
+  Shield, Zap, Lightbulb, Target, Brain, TrendingUp
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SectionVisibility } from "@shared/schema";
 
@@ -12,13 +19,47 @@ export function Navigation({ className = "", sectionVisibility }: NavigationProp
   const [isOpen, setIsOpen] = useState(false);
 
   const allNavItems = [
+    // Core sections
     { id: "contact", label: "Contact", icon: Mail },
     { id: "summary", label: "Summary", icon: User },
     { id: "experience", label: "Experience", icon: Briefcase },
     { id: "skills", label: "Skills", icon: Code },
     { id: "education", label: "Education", icon: GraduationCap },
+    
+    // Professional Development
     { id: "awards", label: "Awards", icon: Trophy },
     { id: "portfolio", label: "Portfolio", icon: MonitorPlay },
+    { id: "certifications", label: "Certifications", icon: FileCheck },
+    { id: "publications", label: "Publications", icon: BookOpen },
+    { id: "conferences", label: "Conferences", icon: Presentation },
+    { id: "training", label: "Training", icon: BookOpenCheck },
+    { id: "professionalDevelopment", label: "Development", icon: TrendingUp },
+    
+    // Academic & Research
+    { id: "research", label: "Research", icon: FlaskConical },
+    { id: "patents", label: "Patents", icon: Lightbulb },
+    { id: "academicProjects", label: "Academic Projects", icon: University },
+    { id: "honors", label: "Honors", icon: Award },
+    
+    // Personal & Community
+    { id: "volunteer", label: "Volunteer", icon: Heart },
+    { id: "languages", label: "Languages", icon: Languages },
+    { id: "interests", label: "Interests", icon: Coffee },
+    { id: "communityService", label: "Community", icon: Users },
+    { id: "leadership", label: "Leadership", icon: Crown },
+    
+    // Professional Network
+    { id: "affiliations", label: "Affiliations", icon: Building2 },
+    { id: "references", label: "References", icon: MessageSquare },
+    { id: "testimonials", label: "Testimonials", icon: Star },
+    
+    // Additional Information
+    { id: "militaryService", label: "Military", icon: Shield },
+    { id: "internships", label: "Internships", icon: Zap },
+    { id: "technicalProjects", label: "Tech Projects", icon: Wrench },
+    { id: "careerHighlights", label: "Highlights", icon: Target },
+    { id: "coreCompetencies", label: "Competencies", icon: Brain },
+    { id: "industryKnowledge", label: "Industry", icon: FileText },
   ];
 
   // Filter navigation items based on section visibility

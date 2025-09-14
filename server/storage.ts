@@ -1,7 +1,21 @@
 import { eq, and, gt } from "drizzle-orm";
 import { db } from "./db";
-import { users, cvProfiles, otpCodes } from "@shared/schema";
-import type { User, CVProfile, InsertUser, InsertCVProfile } from "@shared/schema";
+import { users, cvProfiles, otpCodes, sectionVisibilitySchema } from "@shared/schema";
+import type { User, CVProfile, InsertUser, InsertCVProfile, SectionVisibility } from "@shared/schema";
+
+// Helper function to ensure section visibility has all required fields with defaults
+function mergeSectionVisibilityDefaults(sectionVisibility: any): SectionVisibility {
+  const defaults = sectionVisibilitySchema.parse({});
+  return { ...defaults, ...sectionVisibility };
+}
+
+// Helper function to normalize CV profile with proper section visibility defaults
+function normalizeCVProfile(profile: CVProfile): CVProfile {
+  return {
+    ...profile,
+    sectionVisibility: mergeSectionVisibilityDefaults(profile.sectionVisibility || {}),
+  };
+}
 
 export interface IStorage {
   // User operations
@@ -107,16 +121,17 @@ export class DatabaseStorage implements IStorage {
 
   async getCVProfile(id: string): Promise<CVProfile | undefined> {
     const [profile] = await db.select().from(cvProfiles).where(eq(cvProfiles.id, id));
-    return profile;
+    return profile ? normalizeCVProfile(profile) : undefined;
   }
 
   async getCVProfileByUserId(userId: string): Promise<CVProfile | undefined> {
     const [profile] = await db.select().from(cvProfiles).where(eq(cvProfiles.userId, userId));
-    return profile;
+    return profile ? normalizeCVProfile(profile) : undefined;
   }
 
   async getAllCVProfiles(): Promise<CVProfile[]> {
-    return await db.select().from(cvProfiles);
+    const profiles = await db.select().from(cvProfiles);
+    return profiles.map(normalizeCVProfile);
   }
 
   async createCVProfile(insertProfile: InsertCVProfile & { id?: string }): Promise<CVProfile> {
@@ -133,7 +148,7 @@ export class DatabaseStorage implements IStorage {
       .set(updates)
       .where(eq(cvProfiles.id, id))
       .returning();
-    return updated;
+    return updated ? normalizeCVProfile(updated) : undefined;
   }
 
   async deleteCVProfile(id: string): Promise<boolean> {
